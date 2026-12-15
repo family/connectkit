@@ -17,3 +17,5 @@ jobs:
           comment-summary-in-pr: on-failure
           fail-on-severity: moderate
           license-check: false
+          # zod 3.22.4 is pinned by WalletConnect's @reown/appkit-wallet (via wagmi's connectors); no patched zod 3 exists
+          allow-ghsas: GHSA-mrhx-c7xc-m3w5
