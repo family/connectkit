@@ -17,5 +17,6 @@ jobs:
           comment-summary-in-pr: on-failure
           fail-on-severity: moderate
           license-check: false
-          # zod 3.22.4 is pinned by WalletConnect's @reown/appkit-wallet (via wagmi's connectors); no patched zod 3 exists
-          allow-ghsas: GHSA-mrhx-c7xc-m3w5
+          # GHSA-mrhx-c7xc-m3w5: zod 3.22.4, pinned by WalletConnect's @reown/appkit-wallet (via wagmi's connectors); no patched zod 3 exists
+          # GHSA-w5hq-g745-h8pq: uuid 9.0.1, from @metamask/utils via wagmi 2's MetaMask SDK, which ConnectKit doesn't use; optional in wagmi 3
+          allow-ghsas: GHSA-mrhx-c7xc-m3w5, GHSA-w5hq-g745-h8pq
