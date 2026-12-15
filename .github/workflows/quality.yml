@@ -1,7 +1,5 @@
 name: Quality Check
 on: [pull_request]
-env:
-  YARN_ENABLE_IMMUTABLE_INSTALLS: false
 jobs:
   lint:
     name: Quality Check
@@ -21,8 +19,8 @@ jobs:
           path: '**/node_modules'
           key: ${{ runner.os }}-modules-${{ hashFiles('**/pnpm-lock.yaml') }}
 
-      - name: Install deps
-        run: yarn
+      - name: Install dependencies
+        run: yarn install --immutable
 
       - name: Build the code
         run: yarn build:ci
