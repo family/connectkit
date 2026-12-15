@@ -18,6 +18,10 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # Testbench's SIWE server config reads the session password while Next collects page data
+      - name: Generate a throwaway SIWE session secret
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
       - name: Build the code
         run: yarn build:ci
 
