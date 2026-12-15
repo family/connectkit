@@ -23,7 +23,7 @@
     "build:nextjs-siwe": "yarn build && yarn workspace nextjs-siwe build",
     "build:vite": "yarn build && yarn workspace vite build",
     "build:testbench": "yarn build && yarn build:connectkit-next-siwe && yarn workspace testbench build",
-    "build:ci": "yarn workspaces foreach -R run build",
+    "build:ci": "yarn workspaces foreach -Atv --exclude aave-connectkit run build",
     "lint:ci": "yarn workspaces foreach -R run lint"
   },
   "devDependencies": {
