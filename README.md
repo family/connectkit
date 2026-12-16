@@ -28,11 +28,8 @@ Without a `connectors` list, ConnectKit offers Aave Account and MetaMask, which 
 ```tsx
 import { WagmiProvider, createConfig } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import {
-  ConnectKitButton,
-  ConnectKitProvider,
-  getDefaultConfig,
-} from 'connectkit';
+import { ConnectKitButton, ConnectKitProvider } from 'connectkit';
+import { getDefaultConfig } from 'connectkit/config';
 
 const config = createConfig(getDefaultConfig({ appName: 'My App' }));
 const queryClient = new QueryClient();
@@ -47,6 +44,8 @@ export const App = () => (
   </WagmiProvider>
 );
 ```
+
+Import config code from `connectkit/config` and `connectkit/connectors/*`: they don't pull in ConnectKit's UI. Import `ConnectKitProvider` and the other components from `connectkit` where you render them.
 
 ### Adding wallets
 
@@ -66,19 +65,20 @@ import { walletConnect } from 'connectkit/connectors/walletConnect';
 const config = createConfig(
   getDefaultConfig({
     appName: 'My App',
-    connectors: [
-      aaveAccount(),
-      metaMask(),
-      coinbaseWallet({ appName: 'My App' }),
-      walletConnect({ projectId: 'YOUR_PROJECT_ID' }), // https://cloud.reown.com
-    ],
+    appIcon: 'https://my.app/icon.png',
+    walletConnectProjectId: 'YOUR_PROJECT_ID', // https://cloud.reown.com
+    connectors: [aaveAccount(), metaMask(), coinbaseWallet(), walletConnect()],
   })
 );
 ```
 
-These wallets don't load their SDK with the page: they load it once ConnectKit's modal needs it, or on reload when a stored connection needs it. Safe is added the same way, from `connectkit/connectors/safe` with `@safe-global/safe-apps-sdk` and `@safe-global/safe-apps-provider`.
+App details are set once on `getDefaultConfig`: `coinbaseWallet()` takes its app name, icon and `coinbaseWalletPreference` from there, and `walletConnect()` its project id, plus its `metadata` when `appName`, `appIcon`, `appDescription` and `appUrl` are all set. Options passed to a wallet win over them.
 
-Import config code from `connectkit/config` and `connectkit/connectors/*`: they don't pull in ConnectKit's UI, which the `connectkit` root does. Import `ConnectKitProvider` and the other components from `connectkit` where you render them.
+These wallets don't load their SDK with the page: they load it once ConnectKit's modal needs it, or on reload when the wallet is still connected. Safe is added the same way, from `connectkit/connectors/safe` with `@safe-global/safe-apps-sdk` and `@safe-global/safe-apps-provider`. `getDefaultConfig` leaves Safe out of the config outside an iframe and puts it first inside Safe{Wallet}.
+
+WalletConnect is optional. Without it, ConnectKit shows no QR codes or mobile wallet links: a wallet that isn't installed shows its install screen, and on mobile the list drops wallets whose only route is a WalletConnect link.
+
+Mistakes in the wallet list are loud. Setting `walletConnectProjectId` or `coinbaseWalletPreference` without listing that wallet throws in development and logs an error in production. `walletConnect()` without a project id throws when the config is created. In development, ConnectKit also logs the install command of any listed wallet whose SDK isn't installed.
 
 Coming from ConnectKit 1.x? Read the [migration guide](https://github.com/family/connectkit/blob/main/packages/connectkit/MIGRATION.md).
 
