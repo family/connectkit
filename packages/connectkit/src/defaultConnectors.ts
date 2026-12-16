@@ -3,42 +3,22 @@ import type { EthereumProviderOptions as AaveAccountOptions } from '@aave/accoun
 
 import { aaveAccount } from './connectors/aaveAccount';
 import { metaMask } from './connectors/metaMask';
-import { getLazyConnectorId } from './connectors/lazyConnector';
+import { checkConnectors } from './connectorChecks';
 
 type DefaultConnectorsProps = {
-  /** @deprecated Unused since 2.0: pass app details to the wallets that need them. */
+  /** @deprecated Unused since 2.0: pass app details to `getDefaultConfig`. */
   app?: {
     name: string;
     icon?: string;
     description?: string;
     url?: string;
   };
-  /** @deprecated Ignored since 2.0: use `walletConnect({ projectId })` from `connectkit/connectors/walletConnect`. */
+  /** @deprecated The default connectors have no WalletConnect: list `walletConnect()` from `connectkit/connectors/walletConnect` and pass this to `getDefaultConfig`. */
   walletConnectProjectId?: string;
-  /** @deprecated Ignored since 2.0: use `coinbaseWallet({ preference })` from `connectkit/connectors/coinbaseWallet`. */
+  /** @deprecated The default connectors have no Coinbase Wallet: list `coinbaseWallet()` from `connectkit/connectors/coinbaseWallet` and pass this to `getDefaultConfig`. */
   coinbaseWalletPreference?: unknown;
   enableAaveAccount?: boolean;
   aaveAccountOptions?: AaveAccountOptions;
-};
-
-// Warns only when the wallet the option was for isn't listed through ConnectKit's own entry point
-export const warnIgnoredWalletOptions = (props: {
-  walletConnectProjectId?: string;
-  coinbaseWalletPreference?: unknown;
-  connectors?: readonly CreateConnectorFn[];
-}) => {
-  const listed = (id: string) =>
-    !!props.connectors?.some((c) => getLazyConnectorId(c) === id);
-  if (props.walletConnectProjectId && !listed('walletConnect')) {
-    console.warn(
-      '[ConnectKit] walletConnectProjectId is ignored since ConnectKit 2.0. Add walletConnect({ projectId }) from connectkit/connectors/walletConnect to your connectors.'
-    );
-  }
-  if (props.coinbaseWalletPreference && !listed('coinbaseWalletSDK')) {
-    console.warn(
-      '[ConnectKit] coinbaseWalletPreference is ignored since ConnectKit 2.0. Add coinbaseWallet({ appName, preference }) from connectkit/connectors/coinbaseWallet to your connectors.'
-    );
-  }
 };
 
 /**
@@ -50,15 +30,23 @@ export const warnIgnoredWalletOptions = (props: {
 const defaultConnectors = ({
   enableAaveAccount = true,
   aaveAccountOptions,
-  ...ignored
+  walletConnectProjectId,
+  coinbaseWalletPreference,
 }: DefaultConnectorsProps = {}): CreateConnectorFn[] => {
-  warnIgnoredWalletOptions(ignored);
-
   const connectors: CreateConnectorFn[] = [];
   if (enableAaveAccount) {
     connectors.push(aaveAccount(aaveAccountOptions));
   }
   connectors.push(metaMask());
+
+  if (walletConnectProjectId || coinbaseWalletPreference) {
+    checkConnectors({
+      connectors,
+      chains: [],
+      walletConnectProjectId,
+      coinbaseWalletPreference,
+    });
+  }
   return connectors;
 };
 

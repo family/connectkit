@@ -6,17 +6,18 @@ import { walletConnect } from 'connectkit/connectors/walletConnect';
 import { createConfig } from 'wagmi';
 import { mainnet, polygon, optimism, arbitrum } from 'wagmi/chains';
 
+const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+
 export const config = createConfig(
   getDefaultConfig({
     appName: 'ConnectKit Next.js demo',
+    walletConnectProjectId,
     chains: [mainnet, polygon, optimism, arbitrum],
     connectors: [
       aaveAccount(),
       metaMask(),
-      coinbaseWallet({ appName: 'ConnectKit Next.js demo' }),
-      walletConnect({
-        projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
-      }),
+      coinbaseWallet(),
+      ...(walletConnectProjectId ? [walletConnect()] : []),
     ],
   })
 );

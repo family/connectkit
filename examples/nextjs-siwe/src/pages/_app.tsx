@@ -10,15 +10,16 @@ import type { AppProps } from 'next/app';
 import { useState } from 'react';
 import { WagmiProvider, createConfig } from 'wagmi';
 
+const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+
 const config = createConfig(
   getDefaultConfig({
     appName: 'My ConnectKit App',
+    walletConnectProjectId,
     connectors: [
       aaveAccount(),
       metaMask(),
-      walletConnect({
-        projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
-      }),
+      ...(walletConnectProjectId ? [walletConnect()] : []),
     ],
   })
 );

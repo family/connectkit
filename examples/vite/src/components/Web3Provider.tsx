@@ -9,16 +9,17 @@ import { metaMask } from 'connectkit/connectors/metaMask';
 import { coinbaseWallet } from 'connectkit/connectors/coinbaseWallet';
 import { walletConnect } from 'connectkit/connectors/walletConnect';
 
+const walletConnectProjectId = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID;
+
 const config = createConfig(
   getDefaultConfig({
     appName: 'ConnectKit Vite demo',
+    walletConnectProjectId,
     connectors: [
       aaveAccount(),
       metaMask(),
-      coinbaseWallet({ appName: 'ConnectKit Vite demo' }),
-      walletConnect({
-        projectId: import.meta.env.VITE_WALLETCONNECT_PROJECT_ID!,
-      }),
+      coinbaseWallet(),
+      ...(walletConnectProjectId ? [walletConnect()] : []),
     ],
   })
 );

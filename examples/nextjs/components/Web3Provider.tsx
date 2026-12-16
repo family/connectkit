@@ -9,16 +9,17 @@ import { metaMask } from 'connectkit/connectors/metaMask';
 import { coinbaseWallet } from 'connectkit/connectors/coinbaseWallet';
 import { walletConnect } from 'connectkit/connectors/walletConnect';
 
+const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+
 const config = createConfig(
   getDefaultConfig({
     appName: 'ConnectKit Next.js demo',
+    walletConnectProjectId,
     connectors: [
       aaveAccount(),
       metaMask(),
-      coinbaseWallet({ appName: 'ConnectKit Next.js demo' }),
-      walletConnect({
-        projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
-      }),
+      coinbaseWallet(),
+      ...(walletConnectProjectId ? [walletConnect()] : []),
     ],
   })
 );

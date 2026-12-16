@@ -33,6 +33,8 @@ const avalanche: Chain = defineChain({
   testnet: false,
 });
 
+const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+
 export const ckConfig = getDefaultConfig({
   /*
   chains: [
@@ -46,14 +48,13 @@ export const ckConfig = getDefaultConfig({
   */
   appName: 'ConnectKit testbench',
   appIcon: '/app.png',
+  walletConnectProjectId,
   connectors: [
     aaveAccount(),
     safe(),
     metaMask(),
-    coinbaseWallet({ appName: 'ConnectKit testbench', appIcon: '/app.png' }),
-    walletConnect({
-      projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
-    }),
+    coinbaseWallet(),
+    ...(walletConnectProjectId ? [walletConnect()] : []),
   ],
 });
 const customConfig = {

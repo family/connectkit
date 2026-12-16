@@ -1,10 +1,19 @@
-import { http, type CreateConfigParameters } from 'wagmi';
+import {
+  http,
+  type CreateConfigParameters,
+  type CreateConnectorFn,
+} from 'wagmi';
 import { mainnet, polygon, optimism, arbitrum } from 'wagmi/chains';
 import type { EthereumProviderOptions as AaveAccountOptions } from '@aave/account';
 
-import defaultConnectors, {
-  warnIgnoredWalletOptions,
-} from './defaultConnectors';
+import defaultConnectors from './defaultConnectors';
+import { checkConnectors } from './connectorChecks';
+import {
+  type LazyConnectorContext,
+  isHiddenLazyConnector,
+  loadsAtSetup,
+  setLazyConnectorContext,
+} from './connectors/lazyConnector';
 
 // TODO: Move these to a provider rather than global variable
 let globalAppName: string;
@@ -13,21 +22,34 @@ export const getAppName = () => globalAppName;
 export const getAppIcon = () => globalAppIcon;
 
 type DefaultConfigProps = {
+  /** Shown in the ConnectKit modal, and the default `appName` of `coinbaseWallet()`. */
   appName: string;
+  /** The default `appIcon` of `coinbaseWallet()`. */
   appIcon?: string;
-  /** @deprecated Unused since 2.0: pass `metadata` to `walletConnect()`. */
+  /** With `appName`, `appIcon` and `appUrl`, the default `metadata` of `walletConnect()`. */
   appDescription?: string;
-  /** @deprecated Unused since 2.0: pass `metadata` to `walletConnect()`. */
+  /** With `appName`, `appIcon` and `appDescription`, the default `metadata` of `walletConnect()`. */
   appUrl?: string;
 
-  /** @deprecated Ignored since 2.0: use `walletConnect({ projectId })` from `connectkit/connectors/walletConnect`. */
+  /** The default `projectId` of `walletConnect()` from `connectkit/connectors/walletConnect`, which `connectors` must list. Get one at https://cloud.reown.com */
   walletConnectProjectId?: string;
-  /** @deprecated Ignored since 2.0: use `coinbaseWallet({ preference })` from `connectkit/connectors/coinbaseWallet`. */
-  coinbaseWalletPreference?: unknown;
+  /** The default `preference` of `coinbaseWallet()` from `connectkit/connectors/coinbaseWallet`, which `connectors` must list. */
+  coinbaseWalletPreference?: LazyConnectorContext['coinbaseWalletPreference'];
   // Aave Account options, used by the default connectors only
   enableAaveAccount?: boolean;
   aaveAccountOptions?: AaveAccountOptions;
 } & Partial<CreateConfigParameters>;
+
+// A wallet that loads at setup (Safe in its iframe) goes first, so wagmi's reconnect tries it first
+const arrangeConnectors = (connectors: readonly CreateConnectorFn[]) => {
+  const shown = connectors.filter(
+    (connector) => !isHiddenLazyConnector(connector)
+  );
+  return [
+    ...shown.filter((connector) => loadsAtSetup(connector)),
+    ...shown.filter((connector) => !loadsAtSetup(connector)),
+  ];
+};
 
 const defaultConfig = ({
   appName = 'ConnectKit',
@@ -50,16 +72,30 @@ const defaultConfig = ({
     props?.transports ??
     Object.fromEntries(chains.map((chain) => [chain.id, http()]));
 
-  warnIgnoredWalletOptions({
+  // Without connectors: Aave Account and MetaMask, which need no extra SDK
+  const connectors = arrangeConnectors(
+    props?.connectors ??
+      defaultConnectors({ enableAaveAccount, aaveAccountOptions })
+  );
+
+  const context: LazyConnectorContext = {
+    appName,
+    appIcon,
+    appDescription,
+    appUrl,
     walletConnectProjectId,
     coinbaseWalletPreference,
-    connectors: props?.connectors,
-  });
+  };
+  for (const connector of connectors) {
+    setLazyConnectorContext(connector, context);
+  }
 
-  // Without connectors: Aave Account and MetaMask, which need no extra SDK
-  const connectors: CreateConfigParameters['connectors'] =
-    props?.connectors ??
-    defaultConnectors({ enableAaveAccount, aaveAccountOptions });
+  checkConnectors({
+    connectors,
+    chains,
+    walletConnectProjectId,
+    coinbaseWalletPreference,
+  });
 
   const config: CreateConfigParameters<any, any> = {
     ...props,
