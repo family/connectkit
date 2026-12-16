@@ -6,7 +6,7 @@ import styled from './../../styles/styled';
 import { keyframes } from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { useAccount, useBalance, useBlockNumber } from 'wagmi';
+import { useConnection, useBalance, useBlockNumber } from 'wagmi';
 import { formatUnits } from 'viem';
 import useIsMounted from '../../hooks/useIsMounted';
 
@@ -52,7 +52,7 @@ export const Balance: React.FC<BalanceProps> = ({ hideIcon, hideSymbol }) => {
   const isMounted = useIsMounted();
   const [isInitial, setIsInitial] = useState(true);
 
-  const { address, chain } = useAccount();
+  const { address, chain } = useConnection();
   const chains = useChains();
   const isChainSupported = useChainIsSupported(chain?.id);
 

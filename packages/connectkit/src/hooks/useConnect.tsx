@@ -6,6 +6,7 @@
 import {
   type UseConnectParameters,
   useConnect as wagmiUseConnect,
+  useConnectors as wagmiUseConnectors,
   CreateConnectorFn,
   Connector,
 } from 'wagmi';
@@ -15,7 +16,7 @@ import { useLastConnector } from './useLastConnector';
 export function useConnect({ ...props }: UseConnectParameters = {}) {
   const context = useContext();
 
-  const { connect, connectAsync, connectors, ...rest } = wagmiUseConnect({
+  const connection = wagmiUseConnect({
     ...props,
     mutation: {
       ...props.mutation,
@@ -30,8 +31,11 @@ export function useConnect({ ...props }: UseConnectParameters = {}) {
       },
     },
   });
+  const { mutate, mutateAsync } = connection;
+  const connectors = wagmiUseConnectors({ config: props.config });
 
   return {
+    ...connection,
     connect: ({
       connector,
       chainId,
@@ -41,7 +45,7 @@ export function useConnect({ ...props }: UseConnectParameters = {}) {
       chainId?: number;
       mutation?: UseConnectParameters['mutation'];
     }) => {
-      return connect(
+      return mutate(
         {
           connector,
           chainId: chainId ?? context.options?.initialChainId,
@@ -58,7 +62,7 @@ export function useConnect({ ...props }: UseConnectParameters = {}) {
       chainId?: number;
       mutation?: UseConnectParameters['mutation'];
     }) => {
-      return connectAsync(
+      return mutateAsync(
         {
           connector,
           chainId: chainId ?? context.options?.initialChainId,
@@ -67,6 +71,5 @@ export function useConnect({ ...props }: UseConnectParameters = {}) {
       );
     },
     connectors,
-    ...rest,
   };
 }

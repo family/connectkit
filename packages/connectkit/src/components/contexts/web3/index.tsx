@@ -5,7 +5,7 @@
 import React from 'react';
 
 import { Address, Chain } from 'viem';
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 
 import { useChains } from '../../../hooks/useChains';
 import { useWalletConnectUri } from '../../../hooks/connectors/useWalletConnectUri';
@@ -46,7 +46,7 @@ export const Web3ContextProvider = ({
     enabled,
   });
 
-  const { address: currentAddress, chain } = useAccount();
+  const { address: currentAddress, chain } = useConnection();
   const chainIsSupported = useChainIsSupported(chain?.id);
   const chains = useChains();
 

@@ -1,4 +1,4 @@
-import { useAccountEffect } from 'wagmi';
+import { useConnectionEffect } from 'wagmi';
 
 export type useConnectCallbackProps = {
   onConnect?: ({
@@ -15,7 +15,7 @@ export const useConnectCallback = ({
   onConnect,
   onDisconnect,
 }: useConnectCallbackProps) => {
-  useAccountEffect({
+  useConnectionEffect({
     onConnect: ({ address, connector, isReconnected }) => {
       if (!isReconnected) {
         onConnect?.({

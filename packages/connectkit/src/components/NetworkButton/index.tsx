@@ -3,7 +3,7 @@ import { All } from './../../types';
 
 import { AnimatePresence } from 'framer-motion';
 
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 import useIsMounted from '../../hooks/useIsMounted';
 
 import Chain from '../Common/Chain';
@@ -54,7 +54,7 @@ const NetworkButton: React.FC<NetworkButtonProps & All> = ({
 
   const [open, setOpen] = useState(false);
 
-  const { isConnected, chain } = useAccount();
+  const { isConnected, chain } = useConnection();
 
   if (!isMounted) return null;
 

@@ -1,4 +1,4 @@
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 import { routes, useContext } from '../components/ConnectKit';
 import { useSIWE } from '../siwe';
 import {
@@ -38,7 +38,7 @@ export const useModal = ({ onConnect, onDisconnect }: UseModalProps = {}) => {
     onDisconnect,
   });
 
-  const { isConnected } = useAccount();
+  const { isConnected } = useConnection();
   const { signIn } = useSIWE();
 
   const close = () => {

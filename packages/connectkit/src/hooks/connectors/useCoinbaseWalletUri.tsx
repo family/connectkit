@@ -7,7 +7,7 @@
 /*
 import { useState, useEffect } from 'react';
 
-import { Connector, useAccount } from 'wagmi';
+import { Connector, useConnection } from 'wagmi';
 import { useConnect } from './../useConnect';
 import { useContext } from '../../components/ConnectKit';
 import { useCoinbaseWalletConnector } from './../useConnectors';
@@ -30,7 +30,7 @@ export function useCoinbaseWalletUri(
   const wallet = useWallet('com.coinbase.wallet');
   const shouldConnect = enabled && !wallet;
 
-  const { isConnected } = useAccount();
+  const { isConnected } = useConnection();
   const { connectAsync } = useConnect();
 
   useEffect(() => {

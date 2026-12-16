@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 
-import { Connector, useAccount } from 'wagmi';
+import { Connector, useConnection } from 'wagmi';
 import { useContext } from '../../components/ConnectKit';
 import { useWallet } from '../../wallets/useWallets';
 import useLocales from '../useLocales';
@@ -36,7 +36,7 @@ export function useWalletConnectUri(
 
   const connector = useWalletConnectConnector();
 
-  const { isConnected } = useAccount();
+  const { isConnected } = useConnection();
   const { connectAsync } = useConnect();
 
   useEffect(() => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAccount, useSwitchChain } from 'wagmi';
+import { useChains, useConnection, useSwitchChain } from 'wagmi';
 import { chainConfigs } from '../../../constants/chainConfigs';
 
 import {
@@ -58,8 +58,9 @@ const ChainSelectList = ({
 }: {
   variant?: 'primary' | 'secondary';
 }) => {
-  const { connector, chain } = useAccount();
-  const { chains, isPending, switchChain, error } = useSwitchChain();
+  const { connector, chain } = useConnection();
+  const chains = useChains();
+  const { isPending, mutate: switchChain, error } = useSwitchChain();
   const [pendingChainId, setPendingChainId] = useState<number | undefined>(
     undefined
   );

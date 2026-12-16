@@ -40,7 +40,7 @@ import FocusTrap from '../../../hooks/useFocusTrap';
 import usePrevious from '../../../hooks/usePrevious';
 import { CustomTheme } from '../../../types';
 import { useThemeContext } from '../../ConnectKitThemeProvider/ConnectKitThemeProvider';
-import { useAccount, useSwitchChain } from 'wagmi';
+import { useConnection, useSwitchChain } from 'wagmi';
 import { AuthIcon } from '../../../assets/icons';
 import { useSIWE } from '../../../siwe';
 import useLocales from '../../../hooks/useLocales';
@@ -289,8 +289,8 @@ const Modal: React.FC<ModalProps> = ({
   );
 
   // Update layout on chain/network switch to avoid clipping
-  const { chain } = useAccount();
-  const { switchChain } = useSwitchChain();
+  const { chain } = useConnection();
+  const { mutate: switchChain } = useSwitchChain();
 
   const ref = useRef<any>(null);
   useEffect(() => {
