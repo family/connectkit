@@ -16,8 +16,8 @@
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "siwe": "^2.1.4",
-    "viem": "^2.23.2",
-    "wagmi": "^2.14.11"
+    "viem": "^2.58.10",
+    "wagmi": "^2.19.5"
   },
   "devDependencies": {
     "@types/node": "18.7.18",
@@ -28,6 +28,6 @@
     "eslint-config-next": "15.5.14",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.0.4"
+    "typescript": "^5.9.3"
   }
 }
