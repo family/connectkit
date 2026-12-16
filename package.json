@@ -24,7 +24,8 @@
     "build:vite": "yarn build && yarn workspace vite build",
     "build:testbench": "yarn build && yarn build:connectkit-next-siwe && yarn workspace testbench build",
     "build:ci": "yarn workspaces foreach -Atv --exclude aave-connectkit run build",
-    "lint:ci": "yarn workspaces foreach -Av --exclude aave-connectkit --exclude connectkit --exclude connectkit-next-siwe run lint"
+    "lint:ci": "yarn workspaces foreach -Av --exclude aave-connectkit --exclude connectkit --exclude connectkit-next-siwe run lint",
+    "test:ci": "yarn workspace connectkit run test"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^13.1.3",
