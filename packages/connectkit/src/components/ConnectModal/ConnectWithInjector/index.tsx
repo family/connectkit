@@ -32,6 +32,7 @@ import { useConnect } from '../../../hooks/useConnect';
 import { useContext } from '../../ConnectKit';
 import { useWallet } from '../../../wallets/useWallets';
 import CircleSpinner from './CircleSpinner';
+import { getLoadErrorMessage } from '../../../utils/loadError';
 
 export const states = {
   CONNECTED: 'connected',
@@ -89,6 +90,7 @@ const ConnectWithInjector: React.FC<{
         console.error(err);
       },
       onSettled(data?: any, error?: any) {
+        setLoadErrorMessage(getLoadErrorMessage(error));
         if (error) {
           setShowTryAgainTooltip(true);
           setTimeout(() => setShowTryAgainTooltip(false), 3500);
@@ -138,6 +140,7 @@ const ConnectWithInjector: React.FC<{
   };
 
   const [showTryAgainTooltip, setShowTryAgainTooltip] = useState(false);
+  const [loadErrorMessage, setLoadErrorMessage] = useState<string>();
 
   const expiryDefault = 9; // Starting at 10 causes layout shifting, better to start at 9
   const [expiryTimer, setExpiryTimer] = useState<number>(expiryDefault);
@@ -335,9 +338,13 @@ const ConnectWithInjector: React.FC<{
                 <ModalContent>
                   <ModalH1 $error>
                     <AlertIcon />
-                    {locales.injectionScreen_failed_h1}
+                    {loadErrorMessage
+                      ? 'SDK Not Installed'
+                      : locales.injectionScreen_failed_h1}
                   </ModalH1>
-                  <ModalBody>{locales.injectionScreen_failed_p}</ModalBody>
+                  <ModalBody>
+                    {loadErrorMessage ?? locales.injectionScreen_failed_p}
+                  </ModalBody>
                 </ModalContent>
 
                 {/* Reason: Coinbase Wallet does not expose a QRURI when extension is installed */}

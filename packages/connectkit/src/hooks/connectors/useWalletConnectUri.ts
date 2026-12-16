@@ -7,6 +7,7 @@ import { isWalletConnectConnector } from '../../utils';
 import useLocales from '../useLocales';
 import { useConnect } from '../useConnect';
 import { useWalletConnectConnector } from './../useConnectors';
+import { getLoadErrorMessage } from '../../utils/loadError';
 
 type Props = {
   enabled?: boolean;
@@ -87,11 +88,12 @@ export function useWalletConnectUri(
               break;
           }
         } else if (error?.name === 'LazyConnectorLoadError') {
-          // The install hint is for developers; users get the generic failure copy
           console.error(error.message, error.cause);
           // Wallets that don't use WalletConnect still work, so the wallet list doesn't show the failure
           if (isOnWalletConnectPageRef.current) {
-            context.displayError(locales.injectionScreen_failed_h1);
+            context.displayError(
+              getLoadErrorMessage(error) ?? locales.injectionScreen_failed_h1
+            );
           } else {
             setHiddenLoadFailure(true);
           }

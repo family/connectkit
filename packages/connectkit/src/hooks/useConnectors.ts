@@ -47,6 +47,10 @@ export function useWalletConnectConnector() {
   */
   return useConnector('walletConnect');
 }
+/** False when the config has no WalletConnect connector: no QR codes or mobile wallet links. */
+export function useHasWalletConnect() {
+  return !!useWalletConnectConnector();
+}
 export function useCoinbaseWalletConnector() {
   /*
   options: {

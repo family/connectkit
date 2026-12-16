@@ -23,7 +23,10 @@ import {
 } from '../../../utils';
 import { useLastConnector } from '../../../hooks/useLastConnector';
 import { useConnect } from '../../../hooks/useConnect';
-import { useAaveAccountConnector } from '../../../hooks/useConnectors';
+import {
+  useAaveAccountConnector,
+  useHasWalletConnect,
+} from '../../../hooks/useConnectors';
 import { getLazyConnectorProperties } from '../../../connectors/lazyConnector';
 
 const ConnectorList = () => {
@@ -33,9 +36,16 @@ const ConnectorList = () => {
   const wallets = useWallets();
   const { lastConnectorId } = useLastConnector();
   const aaveAccountConnector = useAaveAccountConnector();
+  const hasWalletConnect = useHasWalletConnect();
 
-  let filteredWallets = wallets.filter(
-    (wallet) => wallet.id !== aaveAccountConnector?.id
+  // Without WalletConnect, a mobile wallet that isn't installed has nothing to link to
+  const filteredWallets = wallets.filter(
+    (wallet) =>
+      wallet.id !== aaveAccountConnector?.id &&
+      (hasWalletConnect ||
+        !isMobile ||
+        wallet.isInstalled ||
+        !wallet.getWalletConnectDeeplink)
   );
 
   const walletsToDisplay =
@@ -90,6 +100,7 @@ const ConnectorItem = ({
   const uri = getUri();
   const isMobile = useIsMobile();
   const context = useContext();
+  const hasWalletConnect = useHasWalletConnect();
 
   const { connect } = useConnect();
 
@@ -104,8 +115,9 @@ const ConnectorItem = ({
   */
 
   let deeplink =
-    (!wallet.isInstalled && isMobile) ||
-    (wallet.shouldDeeplinkDesktop && !isMobile)
+    hasWalletConnect &&
+    ((!wallet.isInstalled && isMobile) ||
+      (wallet.shouldDeeplinkDesktop && !isMobile))
       ? wallet.getWalletConnectDeeplink?.(uri ?? '')
       : undefined;
 

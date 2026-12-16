@@ -25,7 +25,11 @@ import {
   useConnectCallback,
   useConnectCallbackProps,
 } from '../hooks/useConnectCallback';
-import { useConnector, useConnectors } from '../hooks/useConnectors';
+import {
+  useConnector,
+  useConnectors,
+  useHasWalletConnect,
+} from '../hooks/useConnectors';
 import { WagmiContext, useAccount } from 'wagmi';
 import { getLazyConnectorProperties } from '../connectors/lazyConnector';
 import { Web3ContextProvider } from './contexts/web3';
@@ -74,6 +78,8 @@ type ContextValue = {
 } & useConnectCallbackProps;
 
 export const Context = createContext<ContextValue | null>(null);
+
+let warnedWithoutWalletConnect = false;
 
 export type ConnectKitOptions = {
   language?: Languages;
@@ -204,6 +210,19 @@ export const ConnectKitProvider = ({
   // Check if chain is supported, elsewise redirect to switches page
   const { chain, isConnected } = useAccount();
   const isChainSupported = useChainIsSupported(chain?.id);
+
+  const hasWalletConnect = useHasWalletConnect();
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') {
+      if (hasWalletConnect || warnedWithoutWalletConnect) {
+        return;
+      }
+      warnedWithoutWalletConnect = true;
+      console.warn(
+        "[ConnectKit] No WalletConnect connector is configured, so QR codes and mobile wallet links are off. To add them, list walletConnect() from 'connectkit/connectors/walletConnect' in connectors and pass walletConnectProjectId to getDefaultConfig."
+      );
+    }
+  }, [hasWalletConnect]);
 
   // Only the wallet list needs them: not the profile or network pages of a connected wallet
   const connectors = useConnectors();
