@@ -9,12 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@coinbase/wallet-sdk": "^4.4.0",
     "@tanstack/react-query": "^5.17.10",
+    "@walletconnect/ethereum-provider": "^2.26.2",
     "connectkit": "workspace:packages/connectkit",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "viem": "^2.58.10",
-    "wagmi": "^2.19.5"
+    "wagmi": "^3.7.12"
   },
   "devDependencies": {
     "@types/react": "^18.0.17",

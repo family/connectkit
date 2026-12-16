@@ -1,4 +1,4 @@
-import type { Config } from '@wagmi/core';
+import type { Config } from 'wagmi';
 import { http, createConfig } from 'wagmi';
 import { mainnet } from 'wagmi/chains';
 import { useChainIsSupported } from '../hooks/useChainIsSupported';

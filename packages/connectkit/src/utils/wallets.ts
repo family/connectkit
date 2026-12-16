@@ -1,5 +1,6 @@
 declare global {
   interface Window {
+    ethereum?: any;
     trustWallet: any;
     trustwallet: any;
   }
