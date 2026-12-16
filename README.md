@@ -17,7 +17,72 @@ and much more...
 
 ## Quick Start
 
-Get started with a ConnectKit + [wagmi](https://wagmi.sh/) + [viem](https://viem.sh) project by following the documentation [here](https://docs.family.co/connectkit/getting-started).
+Install ConnectKit with its peers, [wagmi](https://wagmi.sh/) 3.7 or later, [viem](https://viem.sh) and [TanStack Query](https://tanstack.com/query):
+
+```sh
+npm install connectkit wagmi viem @tanstack/react-query
+```
+
+Without a `connectors` list, ConnectKit offers Aave Account and MetaMask, which need no extra SDK:
+
+```tsx
+import { WagmiProvider, createConfig } from 'wagmi';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  ConnectKitButton,
+  ConnectKitProvider,
+  getDefaultConfig,
+} from 'connectkit';
+
+const config = createConfig(getDefaultConfig({ appName: 'My App' }));
+const queryClient = new QueryClient();
+
+export const App = () => (
+  <WagmiProvider config={config}>
+    <QueryClientProvider client={queryClient}>
+      <ConnectKitProvider>
+        <ConnectKitButton />
+      </ConnectKitProvider>
+    </QueryClientProvider>
+  </WagmiProvider>
+);
+```
+
+### Adding wallets
+
+Wallets that need an SDK have their own entry point. Install the SDK of each one you add:
+
+```sh
+npm install @coinbase/wallet-sdk @walletconnect/ethereum-provider
+```
+
+```tsx
+import { getDefaultConfig } from 'connectkit/config';
+import { aaveAccount } from 'connectkit/connectors/aaveAccount';
+import { metaMask } from 'connectkit/connectors/metaMask';
+import { coinbaseWallet } from 'connectkit/connectors/coinbaseWallet';
+import { walletConnect } from 'connectkit/connectors/walletConnect';
+
+const config = createConfig(
+  getDefaultConfig({
+    appName: 'My App',
+    connectors: [
+      aaveAccount(),
+      metaMask(),
+      coinbaseWallet({ appName: 'My App' }),
+      walletConnect({ projectId: 'YOUR_PROJECT_ID' }), // https://cloud.reown.com
+    ],
+  })
+);
+```
+
+These wallets don't load their SDK with the page: they load it once ConnectKit's modal needs it, or on reload when a stored connection needs it. Safe is added the same way, from `connectkit/connectors/safe` with `@safe-global/safe-apps-sdk` and `@safe-global/safe-apps-provider`.
+
+Import config code from `connectkit/config` and `connectkit/connectors/*`: they don't pull in ConnectKit's UI, which the `connectkit` root does. Import `ConnectKitProvider` and the other components from `connectkit` where you render them.
+
+Coming from ConnectKit 1.x? Read the [migration guide](https://github.com/family/connectkit/blob/main/packages/connectkit/MIGRATION.md).
+
+For more, follow the documentation [here](https://docs.family.co/connectkit/getting-started).
 
 ## Documentation
 
