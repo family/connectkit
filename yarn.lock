@@ -12,9 +12,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aave/account@npm:0.2.3-rc.1":
-  version: 0.2.3-rc.1
-  resolution: "@aave/account@npm:0.2.3-rc.1"
+"@aave/account@npm:^0.2.3":
+  version: 0.2.3
+  resolution: "@aave/account@npm:0.2.3"
   dependencies:
     events: ^3.3.0
   peerDependencies:
@@ -31,7 +31,7 @@ __metadata:
       optional: true
     wagmi:
       optional: true
-  checksum: 178dfb9db4623ff4121de9bbb79d36b4a2d0ca05046003d3b7b0670daaf7b62eeb2c80d0e95c858f15dddc91e04514649b7098930bbb9c55faecf2ebc0de01f1
+  checksum: 6644cb9b311d427e46c7b1ea98ef46b9f43ae26229caa145e5e4efa23c6bdc2f6c3fb6bf4309bb59df24a2ac462106f35d2ce6c419a617f7af60b2afc74f76ab
   languageName: node
   linkType: hard
 
@@ -5464,7 +5464,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "connectkit@workspace:packages/connectkit"
   dependencies:
-    "@aave/account": 0.2.3-rc.1
+    "@aave/account": ^0.2.3
     "@coinbase/wallet-sdk": ^4.3.6
     "@safe-global/safe-apps-provider": ~0.18.6
     "@safe-global/safe-apps-sdk": ^9.1.0
