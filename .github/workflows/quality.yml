@@ -1,28 +1,26 @@
 name: Quality Check
 on: [pull_request]
-env:
-  YARN_ENABLE_IMMUTABLE_INSTALLS: false
 jobs:
   lint:
     name: Quality Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
+        uses: actions/checkout@v5
 
-      - name: Install Node v16
-        uses: actions/setup-node@v1
+      - name: Set up Node 22 and Yarn cache
+        uses: actions/setup-node@v4
         with:
-          node-version: 16
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: yarn.lock
 
-      - name: Use node_modules cache
-        uses: actions/cache@v3
-        with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-modules-${{ hashFiles('**/pnpm-lock.yaml') }}
+      - name: Install dependencies
+        run: yarn install --immutable
 
-      - name: Install deps
-        run: yarn
+      # Testbench's SIWE server config reads the session password while Next collects page data
+      - name: Generate a throwaway SIWE session secret
+        run: echo "SESSION_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
 
       - name: Build the code
         run: yarn build:ci
