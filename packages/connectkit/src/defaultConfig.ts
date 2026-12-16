@@ -1,10 +1,10 @@
-import { http } from 'wagmi';
-import { type CreateConfigParameters } from 'wagmi';
+import { http, type CreateConfigParameters } from 'wagmi';
 import { mainnet, polygon, optimism, arbitrum } from 'wagmi/chains';
-import type { CoinbaseWalletParameters } from 'wagmi/connectors/coinbaseWallet';
-import { EthereumProviderOptions as AaveAccountOptions } from '@aave/account';
+import type { EthereumProviderOptions as AaveAccountOptions } from '@aave/account';
 
-import defaultConnectors from './defaultConnectors';
+import defaultConnectors, {
+  warnIgnoredWalletOptions,
+} from './defaultConnectors';
 
 // TODO: Move these to a provider rather than global variable
 let globalAppName: string;
@@ -15,14 +15,16 @@ export const getAppIcon = () => globalAppIcon;
 type DefaultConfigProps = {
   appName: string;
   appIcon?: string;
+  /** @deprecated Unused since 2.0: pass `metadata` to `walletConnect()`. */
   appDescription?: string;
+  /** @deprecated Unused since 2.0: pass `metadata` to `walletConnect()`. */
   appUrl?: string;
 
-  // WC 2.0 requires a project ID (get one here: https://cloud.walletconnect.com/sign-in)
-  walletConnectProjectId: string;
-  // Coinbase Wallet preference
-  coinbaseWalletPreference?: CoinbaseWalletParameters['preference'];
-  // Aave Account options
+  /** @deprecated Ignored since 2.0: use `walletConnect({ projectId })` from `connectkit/connectors/walletConnect`. */
+  walletConnectProjectId?: string;
+  /** @deprecated Ignored since 2.0: use `coinbaseWallet({ preference })` from `connectkit/connectors/coinbaseWallet`. */
+  coinbaseWalletPreference?: unknown;
+  // Aave Account options, used by the default connectors only
   enableAaveAccount?: boolean;
   aaveAccountOptions?: AaveAccountOptions;
 } & Partial<CreateConfigParameters>;
@@ -48,20 +50,16 @@ const defaultConfig = ({
     props?.transports ??
     Object.fromEntries(chains.map((chain) => [chain.id, http()]));
 
+  warnIgnoredWalletOptions({
+    walletConnectProjectId,
+    coinbaseWalletPreference,
+    connectors: props?.connectors,
+  });
+
+  // Without connectors: Aave Account and MetaMask, which need no extra SDK
   const connectors: CreateConfigParameters['connectors'] =
     props?.connectors ??
-    defaultConnectors({
-      app: {
-        name: appName,
-        icon: appIcon,
-        description: appDescription,
-        url: appUrl,
-      },
-      walletConnectProjectId,
-      coinbaseWalletPreference,
-      enableAaveAccount,
-      aaveAccountOptions,
-    });
+    defaultConnectors({ enableAaveAccount, aaveAccountOptions });
 
   const config: CreateConfigParameters<any, any> = {
     ...props,

@@ -25,8 +25,9 @@ import {
   useConnectCallback,
   useConnectCallbackProps,
 } from '../hooks/useConnectCallback';
-import { useConnector } from '../hooks/useConnectors';
+import { useConnector, useConnectors } from '../hooks/useConnectors';
 import { WagmiContext, useAccount } from 'wagmi';
+import { getLazyConnectorProperties } from '../connectors/lazyConnector';
 import { Web3ContextProvider } from './contexts/web3';
 import { useChainIsSupported } from '../hooks/useChainIsSupported';
 
@@ -203,6 +204,20 @@ export const ConnectKitProvider = ({
   // Check if chain is supported, elsewise redirect to switches page
   const { chain, isConnected } = useAccount();
   const isChainSupported = useChainIsSupported(chain?.id);
+
+  // Only the wallet list needs them: not the profile or network pages of a connected wallet
+  const connectors = useConnectors();
+  useEffect(() => {
+    if (!open || isConnected || route !== routes.CONNECTORS) {
+      return;
+    }
+    for (const connector of connectors) {
+      const lazy = getLazyConnectorProperties(connector);
+      if (lazy?.loadOnModalOpen) {
+        lazy.load().catch(() => {});
+      }
+    }
+  }, [open, isConnected, route, connectors]);
 
   useEffect(() => {
     if (isConnected && opts.enforceSupportedChains && !isChainSupported) {

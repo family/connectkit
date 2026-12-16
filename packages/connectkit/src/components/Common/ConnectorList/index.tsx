@@ -24,6 +24,7 @@ import {
 import { useLastConnector } from '../../../hooks/useLastConnector';
 import { useConnect } from '../../../hooks/useConnect';
 import { useAaveAccountConnector } from '../../../hooks/useConnectors';
+import { getLazyConnectorProperties } from '../../../connectors/lazyConnector';
 
 const ConnectorList = () => {
   const context = useContext();
@@ -130,6 +131,9 @@ const ConnectorItem = ({
               if (redirectToMoreWallets) {
                 context.setRoute(routes.MOBILECONNECTORS);
               } else {
+                getLazyConnectorProperties(wallet.connector)
+                  ?.load()
+                  .catch(() => {});
                 if (shouldConnectImmediately) {
                   connect({ connector: wallet?.connector });
                 }

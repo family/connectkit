@@ -29,7 +29,8 @@ const ConnectUsing = () => {
   useEffect(() => {
     // if no provider, change to qrcode
     const checkProvider = async () => {
-      const res = await wallet?.connector.getProvider();
+      // A wallet that fails to load stays on the injector flow, whose connect attempt shows the failure
+      const res = await wallet?.connector.getProvider().catch(() => true);
       if (!res) {
         setStatus(states.QRCODE);
         setTimeout(context.triggerResize, 10); // delay required here for modal to resize

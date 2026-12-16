@@ -1,7 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 import { Connector, useAccount } from 'wagmi';
-import { useContext } from '../../components/ConnectKit';
+import { routes, useContext } from '../../components/ConnectKit';
+import { useWallet } from '../../wallets/useWallets';
+import { isWalletConnectConnector } from '../../utils';
+import useLocales from '../useLocales';
 import { useConnect } from '../useConnect';
 import { useWalletConnectConnector } from './../useConnectors';
 
@@ -14,9 +17,23 @@ export function useWalletConnectUri(
     enabled: true,
   }
 ) {
-  const { log } = useContext();
+  const context = useContext();
+  const { log } = context;
+  const locales = useLocales();
 
   const [uri, setUri] = useState<string | undefined>(undefined);
+  // A load that failed off WalletConnect's pages, retried when the user opens one
+  const [hiddenLoadFailure, setHiddenLoadFailure] = useState(false);
+
+  const wallet = useWallet(context.connector.id);
+  const isOnWalletConnectPage =
+    context.route === routes.MOBILECONNECTORS ||
+    (context.route === routes.CONNECT &&
+      (isWalletConnectConnector(context.connector.id) ||
+        (!!wallet?.getWalletConnectDeeplink && !wallet.isInstalled)));
+  const isOnWalletConnectPageRef = useRef(isOnWalletConnectPage);
+  isOnWalletConnectPageRef.current = isOnWalletConnectPage;
+  const retryLoad = hiddenLoadFailure && isOnWalletConnectPage;
 
   const connector = useWalletConnectConnector();
 
@@ -69,6 +86,15 @@ export function useWalletConnectUri(
               log('error.code - Unknown Error');
               break;
           }
+        } else if (error?.name === 'LazyConnectorLoadError') {
+          // The install hint is for developers; users get the generic failure copy
+          console.error(error.message, error.cause);
+          // Wallets that don't use WalletConnect still work, so the wallet list doesn't show the failure
+          if (isOnWalletConnectPageRef.current) {
+            context.displayError(locales.injectionScreen_failed_h1);
+          } else {
+            setHiddenLoadFailure(true);
+          }
         } else {
           // Sometimes the error doesn't respond with a code
           log('WalletConnect cannot connect.', error);
@@ -79,6 +105,9 @@ export function useWalletConnectUri(
       setUri(undefined);
     } else {
       if (!connector || uri) return;
+      if (hiddenLoadFailure && !isOnWalletConnectPage) {
+        return;
+      }
       if (connector && !isConnected) {
         connectWalletConnect(connector);
         log('add wc listeners');
@@ -91,7 +120,7 @@ export function useWalletConnectUri(
         };
       }
     }
-  }, [enabled, connector, isConnected]);
+  }, [enabled, connector, isConnected, retryLoad]);
 
   return {
     uri,

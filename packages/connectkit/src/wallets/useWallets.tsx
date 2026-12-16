@@ -4,6 +4,7 @@ import { useConnectors } from '../hooks/useConnectors';
 import { walletConfigs, WalletConfigProps } from './walletConfigs';
 import { useContext } from '../components/ConnectKit';
 import { isCoinbaseWalletConnector, isInjectedConnector } from '../utils';
+import { getLazyConnectorProperties } from '../connectors/lazyConnector';
 
 export type WalletProps = {
   id: string;
@@ -21,7 +22,11 @@ export const useWallets = (): WalletProps[] => {
   const connectors = useConnectors();
   const context = useContext();
 
-  const wallets = connectors.map((connector): WalletProps => {
+  const listed = connectors.filter(
+    (connector) => !getLazyConnectorProperties(connector)?.hidden
+  );
+
+  const wallets = listed.map((connector): WalletProps => {
     // use overrides
     const walletId = Object.keys(walletConfigs).find(
       // where id is comma seperated list
