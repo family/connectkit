@@ -1,6 +1,6 @@
 import { useSIWE, useModal } from 'connectkit';
 import { SIWESession } from 'connectkit';
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 
 const CustomSIWEButton = () => {
   const { setOpen } = useModal();
@@ -10,7 +10,7 @@ const CustomSIWEButton = () => {
         console.log('onSignIn CustomSIWEButton', sessionData),
       onSignOut: () => console.log('onSignOut CustomSIWEButton'),
     });
-  const { isConnected } = useAccount();
+  const { isConnected } = useConnection();
 
   /** Wallet is connected and signed in */
   if (isSignedIn) {

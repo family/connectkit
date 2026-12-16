@@ -15,7 +15,7 @@ import {
 } from 'connectkit';
 
 import {
-  useAccount,
+  useConnection,
   useBalance,
   useSendTransaction,
   useSignMessage,
@@ -76,9 +76,9 @@ const AccountInfo = () => {
     isConnecting,
     isDisconnected,
     isReconnecting,
-  } = useAccount();
+  } = useConnection();
   const { data: balanceData } = useBalance({ address });
-  const { chain } = useAccount();
+  const { chain } = useConnection();
   const chains = useChains();
 
   const { isSignedIn, signOut } = useSIWE({
@@ -142,20 +142,20 @@ const AccountInfo = () => {
 };
 
 const Actions = () => {
-  const { isConnected, address } = useAccount();
+  const { isConnected, address } = useConnection();
 
   const {
-    signMessage,
+    mutate: signMessage,
     isPending: signMessageIsLoading,
     isError: signMessageIsError,
   } = useSignMessage();
   const {
-    signTypedData,
+    mutate: signTypedData,
     isPending: signTypedDataIsLoading,
     isError: signTypedDataIsError,
   } = useSignTypedData();
   const {
-    sendTransaction,
+    mutate: sendTransaction,
     isPending: sendTransactionIsLoading,
     isError: sendTransactionIsError,
   } = useSendTransaction();
@@ -273,8 +273,8 @@ const Home: NextPage = () => {
   });
 
   const { reset } = useConnect();
-  const { isConnected, isConnecting, chain } = useAccount();
-  const { disconnect } = useDisconnect();
+  const { isConnected, isConnecting, chain } = useConnection();
+  const { mutate: disconnect } = useDisconnect();
   const chains = useChains();
 
   const handleDisconnect = () => {
