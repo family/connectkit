@@ -1,7 +1,13 @@
 import { createElement, createContext, useContext, useState } from 'react';
 import { TestBenchProvider } from '../TestbenchProvider';
 
-import { getDefaultConfig, wallets } from 'connectkit';
+import { wallets } from 'connectkit';
+import { getDefaultConfig } from 'connectkit/config';
+import { aaveAccount } from 'connectkit/connectors/aaveAccount';
+import { metaMask } from 'connectkit/connectors/metaMask';
+import { coinbaseWallet } from 'connectkit/connectors/coinbaseWallet';
+import { safe } from 'connectkit/connectors/safe';
+import { walletConnect } from 'connectkit/connectors/walletConnect';
 
 import { WagmiProvider, createConfig } from 'wagmi';
 import { defineChain, type Chain, http } from 'viem';
@@ -40,8 +46,15 @@ export const ckConfig = getDefaultConfig({
   */
   appName: 'ConnectKit testbench',
   appIcon: '/app.png',
-  walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
-  //enableAaveAccount: false,
+  connectors: [
+    aaveAccount(),
+    safe(),
+    metaMask(),
+    coinbaseWallet({ appName: 'ConnectKit testbench', appIcon: '/app.png' }),
+    walletConnect({
+      projectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
+    }),
+  ],
 });
 const customConfig = {
   ...ckConfig,
