@@ -1,12 +1,18 @@
 'use client';
 
-import { useAccount, useConnect, useDisconnect } from 'wagmi';
+import {
+  useConnect,
+  useConnection,
+  useConnectors,
+  useDisconnect,
+} from 'wagmi';
 import { ConnectKitButton } from 'connectkit';
 
 function App() {
-  const account = useAccount();
-  const { connectors, connect, status, error } = useConnect();
-  const { disconnect } = useDisconnect();
+  const account = useConnection();
+  const connectors = useConnectors();
+  const { mutate: connect, status, error } = useConnect();
+  const { mutate: disconnect } = useDisconnect();
 
   return (
     <>
