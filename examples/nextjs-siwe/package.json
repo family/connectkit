@@ -17,7 +17,7 @@
     "react-dom": "^18.0.0",
     "siwe": "^2.1.4",
     "viem": "^2.58.10",
-    "wagmi": "^2.19.5"
+    "wagmi": "^3.7.12"
   },
   "devDependencies": {
     "@types/node": "18.7.18",

@@ -7,7 +7,7 @@
  */
 
 import { fallback, http, webSocket } from 'wagmi';
-import { type CreateConfigParameters } from '@wagmi/core';
+import { type CreateConfigParameters } from 'wagmi';
 import { type Chain, mainnet, polygon, optimism, arbitrum } from 'wagmi/chains';
 import { type HttpTransport, type WebSocketTransport } from 'viem';
 
