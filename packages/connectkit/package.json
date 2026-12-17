@@ -11,11 +11,61 @@
     "directory": "packages/connectkit"
   },
   "type": "module",
+  "sideEffects": false,
   "exports": {
-    "import": "./build/index.es.js",
-    "types": "./build/index.d.ts"
+    ".": {
+      "types": "./build/index.d.ts",
+      "import": "./build/index.es.js"
+    },
+    "./config": {
+      "types": "./build/config.d.ts",
+      "import": "./build/config.es.js"
+    },
+    "./connectors/aaveAccount": {
+      "types": "./build/connectors/aaveAccount.d.ts",
+      "import": "./build/connectors/aaveAccount.es.js"
+    },
+    "./connectors/metaMask": {
+      "types": "./build/connectors/metaMask.d.ts",
+      "import": "./build/connectors/metaMask.es.js"
+    },
+    "./connectors/coinbaseWallet": {
+      "types": "./build/connectors/coinbaseWallet.d.ts",
+      "import": "./build/connectors/coinbaseWallet.es.js"
+    },
+    "./connectors/walletConnect": {
+      "types": "./build/connectors/walletConnect.d.ts",
+      "import": "./build/connectors/walletConnect.es.js"
+    },
+    "./connectors/safe": {
+      "types": "./build/connectors/safe.d.ts",
+      "import": "./build/connectors/safe.es.js"
+    },
+    "./package.json": "./package.json"
   },
   "types": "./build/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "config": [
+        "./build/config.d.ts"
+      ],
+      "connectors/aaveAccount": [
+        "./build/connectors/aaveAccount.d.ts"
+      ],
+      "connectors/metaMask": [
+        "./build/connectors/metaMask.d.ts"
+      ],
+      "connectors/coinbaseWallet": [
+        "./build/connectors/coinbaseWallet.d.ts"
+      ],
+      "connectors/walletConnect": [
+        "./build/connectors/walletConnect.d.ts"
+      ],
+      "connectors/safe": [
+        "./build/connectors/safe.d.ts"
+      ]
+    }
+  },
   "engines": {
     "node": ">=12.4"
   },
