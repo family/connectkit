@@ -1,3 +1,11 @@
+# 1.9.3
+
+This update widens the peer dependencies to accept React 19. There are no changes to ConnectKit's behavior.
+
+## Updated
+
+- `react` and `react-dom` peer dependencies now accept `19.x` alongside `17.x` and `18.x`.
+
 # 1.9.2
 
 This update rebrands Family Accounts as Aave Account and includes a configuration option rename that may require changes in your app configuration.
