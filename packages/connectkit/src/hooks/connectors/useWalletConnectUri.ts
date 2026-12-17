@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 import { Connector, useAccount } from 'wagmi';
 import { useContext } from '../../components/ConnectKit';
+import { useWallet } from '../../wallets/useWallets';
+import useLocales from '../useLocales';
 import { useConnect } from '../useConnect';
 import { useWalletConnectConnector } from './../useConnectors';
+import { isShowingWalletConnectPage } from './walletConnectPage';
 
 type Props = {
   enabled?: boolean;
@@ -14,9 +17,22 @@ export function useWalletConnectUri(
     enabled: true,
   }
 ) {
-  const { log } = useContext();
+  const context = useContext();
+  const { log } = context;
+  const locales = useLocales();
 
   const [uri, setUri] = useState<string | undefined>(undefined);
+  const [failedLoadAwaitsRetry, setFailedLoadAwaitsRetry] = useState(false);
+
+  const wallet = useWallet(context.connector.id);
+  const isOnWalletConnectPage = isShowingWalletConnectPage({
+    route: context.route,
+    connectorId: context.connector.id,
+    wallet,
+  });
+  const isOnWalletConnectPageRef = useRef(isOnWalletConnectPage);
+  isOnWalletConnectPageRef.current = isOnWalletConnectPage;
+  const shouldRetryLoad = failedLoadAwaitsRetry && isOnWalletConnectPage;
 
   const connector = useWalletConnectConnector();
 
@@ -69,6 +85,15 @@ export function useWalletConnectUri(
               log('error.code - Unknown Error');
               break;
           }
+        } else if (error?.name === 'LazyConnectorLoadError') {
+          console.error(error.message, error.cause);
+          const userIsWaitingForWalletConnect =
+            isOnWalletConnectPageRef.current;
+          if (userIsWaitingForWalletConnect) {
+            context.displayError(locales.injectionScreen_failed_h1);
+            return;
+          }
+          setFailedLoadAwaitsRetry(true);
         } else {
           // Sometimes the error doesn't respond with a code
           log('WalletConnect cannot connect.', error);
@@ -79,6 +104,10 @@ export function useWalletConnectUri(
       setUri(undefined);
     } else {
       if (!connector || uri) return;
+      const isWaitingToRetry = failedLoadAwaitsRetry && !isOnWalletConnectPage;
+      if (isWaitingToRetry) {
+        return;
+      }
       if (connector && !isConnected) {
         connectWalletConnect(connector);
         log('add wc listeners');
@@ -91,7 +120,7 @@ export function useWalletConnectUri(
         };
       }
     }
-  }, [enabled, connector, isConnected]);
+  }, [enabled, connector, isConnected, shouldRetryLoad]);
 
   return {
     uri,

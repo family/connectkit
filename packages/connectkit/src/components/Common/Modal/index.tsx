@@ -46,6 +46,8 @@ import { useSIWE } from '../../../siwe';
 import useLocales from '../../../hooks/useLocales';
 import FitText from '../FitText';
 import { useWallet } from '../../../wallets/useWallets';
+import { useHasWalletConnect } from '../../../hooks/useConnectors';
+import { scansWalletConnectQrCode } from '../../../wallets/scansWalletConnectQrCode';
 
 const ProfileIcon = ({ isSignedIn }: { isSignedIn?: boolean }) => (
   <div style={{ position: 'relative' }}>
@@ -208,6 +210,7 @@ const Modal: React.FC<ModalProps> = ({
   const { isSignedIn, reset } = useSIWE();
 
   const wallet = useWallet(context.connector?.id);
+  const hasWalletConnect = useHasWalletConnect();
 
   const walletInfo = {
     name: wallet?.name,
@@ -318,10 +321,8 @@ const Modal: React.FC<ModalProps> = ({
   } as React.CSSProperties;
 
   function shouldUseQrcode() {
-    if (!wallet) return false; // Fail states are shown in the injector flow
-
-    const useInjector = !wallet.getWalletConnectDeeplink || wallet.isInstalled;
-    return !useInjector;
+    // Fail states are shown in the injector flow
+    return scansWalletConnectQrCode(wallet, hasWalletConnect);
   }
 
   function getHeading() {

@@ -1,16 +1,16 @@
 import { CreateConnectorFn } from 'wagmi';
-import {
-  injected,
-  walletConnect,
-  coinbaseWallet,
-  CoinbaseWalletParameters,
-  safe,
-} from '@wagmi/connectors';
+import type { EthereumProviderOptions as AaveAccountOptions } from '@aave/account';
 
+import { aaveAccount } from './connectors/aaveAccount';
+import { coinbaseWallet } from './connectors/coinbaseWallet';
 import {
-  EthereumProviderOptions as AaveAccountOptions,
-  aaveAccountConnector,
-} from '@aave/account';
+  type LazyConnectorContext,
+  setLazyConnectorContext,
+} from './connectors/lazyConnector';
+import { metaMask } from './connectors/metaMask';
+import { safe } from './connectors/safe';
+import { isInIframe } from './connectors/safeFrame';
+import { walletConnect } from './connectors/walletConnect';
 
 type DefaultConnectorsProps = {
   app: {
@@ -20,11 +20,17 @@ type DefaultConnectorsProps = {
     url?: string;
   };
   walletConnectProjectId?: string;
-  coinbaseWalletPreference?: CoinbaseWalletParameters<'4'>['preference'];
+  coinbaseWalletPreference?: LazyConnectorContext['coinbaseWalletPreference'];
   enableAaveAccount?: boolean;
   aaveAccountOptions?: AaveAccountOptions;
 };
 
+/**
+ * The wallets ConnectKit uses when `getDefaultConfig` gets no `connectors`:
+ * Aave Account (when `enableAaveAccount` is set), Safe (inside an iframe),
+ * MetaMask, Coinbase Wallet, and WalletConnect (when `walletConnectProjectId`
+ * is set). Each wallet's SDK loads only once something needs it.
+ */
 const defaultConnectors = ({
   app,
   walletConnectProjectId,
@@ -32,58 +38,29 @@ const defaultConnectors = ({
   enableAaveAccount,
   aaveAccountOptions,
 }: DefaultConnectorsProps): CreateConnectorFn[] => {
-  const hasAllAppData = app.name && app.icon && app.description && app.url;
-  const shouldUseSafeConnector =
-    !(typeof window === 'undefined') && window?.parent !== window;
-
-  const connectors: CreateConnectorFn[] = enableAaveAccount
-    ? [aaveAccountConnector(aaveAccountOptions)]
-    : [];
-
-  // If we're in an iframe, include the SafeConnector
-  if (shouldUseSafeConnector) {
-    connectors.push(
-      safe({
-        allowedDomains: [/gnosis-safe.io$/, /app.safe.global$/],
-      })
-    );
+  const connectors: CreateConnectorFn[] = [];
+  if (enableAaveAccount) {
+    connectors.push(aaveAccount(aaveAccountOptions));
   }
-
-  // Add the rest of the connectors
-  connectors.push(
-    injected({ target: 'metaMask' }),
-    coinbaseWallet({
-      appName: app.name,
-      appLogoUrl: app.icon,
-      overrideIsMetaMask: false,
-      preference: coinbaseWalletPreference,
-    })
-  );
-
+  if (isInIframe()) {
+    connectors.push(safe());
+  }
+  connectors.push(metaMask(), coinbaseWallet());
   if (walletConnectProjectId) {
-    connectors.push(
-      walletConnect({
-        showQrModal: false,
-        projectId: walletConnectProjectId,
-        metadata: hasAllAppData
-          ? {
-              name: app.name,
-              description: app.description!,
-              url: app.url!,
-              icons: [app.icon!],
-            }
-          : undefined,
-      })
-    );
+    connectors.push(walletConnect());
   }
-  /*
-  connectors.push(
-    injected({
-      shimDisconnect: true,
-    })
-  );
-  */
 
+  const context: LazyConnectorContext = {
+    appName: app.name,
+    appIcon: app.icon,
+    appDescription: app.description,
+    appUrl: app.url,
+    walletConnectProjectId,
+    coinbaseWalletPreference,
+  };
+  for (const connector of connectors) {
+    setLazyConnectorContext(connector, context);
+  }
   return connectors;
 };
 

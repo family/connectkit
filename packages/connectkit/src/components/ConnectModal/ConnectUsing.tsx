@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 
 import { useContext } from '../ConnectKit';
 import { useWallet } from '../../wallets/useWallets';
+import { useHasWalletConnect } from '../../hooks/useConnectors';
+import { scansWalletConnectQrCode } from '../../wallets/scansWalletConnectQrCode';
 
 import ConnectWithInjector from './ConnectWithInjector';
 import ConnectWithQRCode from './ConnectWithQRCode';
@@ -18,9 +20,10 @@ const states = {
 const ConnectUsing = () => {
   const context = useContext();
   const wallet = useWallet(context.connector.id);
+  const hasWalletConnect = useHasWalletConnect();
 
   // If cannot be scanned, display injector flow, which if extension is not installed will show CTA to install it
-  const isQrCode = !wallet?.isInstalled && wallet?.getWalletConnectDeeplink;
+  const isQrCode = scansWalletConnectQrCode(wallet, hasWalletConnect);
 
   const [status, setStatus] = useState(
     isQrCode ? states.QRCODE : states.INJECTOR
@@ -29,8 +32,15 @@ const ConnectUsing = () => {
   useEffect(() => {
     // if no provider, change to qrcode
     const checkProvider = async () => {
-      const res = await wallet?.connector.getProvider();
-      if (!res) {
+      let provider: unknown;
+      try {
+        provider = await wallet?.connector.getProvider();
+      } catch {
+        // The injector flow's connect attempt shows the load failure
+        return;
+      }
+      const isWalletMissing = !provider;
+      if (isWalletMissing && hasWalletConnect) {
         setStatus(states.QRCODE);
         setTimeout(context.triggerResize, 10); // delay required here for modal to resize
       }

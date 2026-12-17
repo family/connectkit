@@ -27,3 +27,6 @@ jobs:
 
       - name: Run ESLint
         run: yarn lint:ci
+
+      - name: Run tests
+        run: yarn test:ci
