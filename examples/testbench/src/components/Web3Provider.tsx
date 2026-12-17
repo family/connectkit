@@ -2,6 +2,12 @@ import { createElement, createContext, useContext, useState } from 'react';
 import { TestBenchProvider } from '../TestbenchProvider';
 
 import { getDefaultConfig, wallets } from 'connectkit';
+import { aaveAccount } from 'connectkit/connectors/aaveAccount';
+import { coinbaseWallet } from 'connectkit/connectors/coinbaseWallet';
+import { metaMask } from 'connectkit/connectors/metaMask';
+import { safe } from 'connectkit/connectors/safe';
+import { walletConnect } from 'connectkit/connectors/walletConnect';
+import type { CreateConnectorFn } from 'wagmi';
 
 import { WagmiProvider, createConfig } from 'wagmi';
 import { defineChain, type Chain, http } from 'viem';
@@ -27,6 +33,35 @@ const avalanche: Chain = defineChain({
   testnet: false,
 });
 
+// ?connectors=metaMask,coinbaseWallet replaces the default wallets, to test an app that slims them down
+const getConnectorsFromUrl = () => {
+  if (typeof window === 'undefined') {
+    return undefined;
+  }
+  const names = new URLSearchParams(window.location.search).get('connectors');
+  if (names === null) {
+    return undefined;
+  }
+  const wanted = new Set(names.split(','));
+  const connectors: CreateConnectorFn[] = [];
+  if (wanted.has('aaveAccount')) {
+    connectors.push(aaveAccount());
+  }
+  if (wanted.has('safe')) {
+    connectors.push(safe());
+  }
+  if (wanted.has('metaMask')) {
+    connectors.push(metaMask());
+  }
+  if (wanted.has('coinbaseWallet')) {
+    connectors.push(coinbaseWallet());
+  }
+  if (wanted.has('walletConnect')) {
+    connectors.push(walletConnect());
+  }
+  return connectors;
+};
+
 export const ckConfig = getDefaultConfig({
   /*
   chains: [
@@ -42,6 +77,7 @@ export const ckConfig = getDefaultConfig({
   appIcon: '/app.png',
   walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID!,
   //enableAaveAccount: false,
+  connectors: getConnectorsFromUrl(),
 });
 const customConfig = {
   ...ckConfig,
