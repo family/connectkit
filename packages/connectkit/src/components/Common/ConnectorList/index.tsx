@@ -23,7 +23,12 @@ import {
 } from '../../../utils';
 import { useLastConnector } from '../../../hooks/useLastConnector';
 import { useConnect } from '../../../hooks/useConnect';
-import { useAaveAccountConnector } from '../../../hooks/useConnectors';
+import {
+  useAaveAccountConnector,
+  useHasWalletConnect,
+} from '../../../hooks/useConnectors';
+import { getLazyConnectorProperties } from '../../../connectors/lazyConnector';
+import { canOpenWallet, getTileDeeplink } from './walletTile';
 
 const ConnectorList = () => {
   const context = useContext();
@@ -32,10 +37,15 @@ const ConnectorList = () => {
   const wallets = useWallets();
   const { lastConnectorId } = useLastConnector();
   const aaveAccountConnector = useAaveAccountConnector();
+  const hasWalletConnect = useHasWalletConnect();
 
-  let filteredWallets = wallets.filter(
-    (wallet) => wallet.id !== aaveAccountConnector?.id
-  );
+  const filteredWallets = wallets.filter((wallet) => {
+    const isAaveAccount = wallet.id === aaveAccountConnector?.id;
+    if (isAaveAccount) {
+      return false;
+    }
+    return canOpenWallet({ wallet, isMobile, hasWalletConnect });
+  });
 
   const walletsToDisplay =
     context.options?.hideRecentBadge || lastConnectorId === 'walletConnect' // do not hoist walletconnect to top of list
@@ -89,6 +99,7 @@ const ConnectorItem = ({
   const uri = getUri();
   const isMobile = useIsMobile();
   const context = useContext();
+  const hasWalletConnect = useHasWalletConnect();
 
   const { connect } = useConnect();
 
@@ -102,12 +113,6 @@ const ConnectorItem = ({
   }, [wallet, setReady]);
   */
 
-  let deeplink =
-    (!wallet.isInstalled && isMobile) ||
-    (wallet.shouldDeeplinkDesktop && !isMobile)
-      ? wallet.getWalletConnectDeeplink?.(uri ?? '')
-      : undefined;
-
   const redirectToMoreWallets = isMobile && isWalletConnectConnector(wallet.id);
   // Safari requires opening popup on user gesture, so we connect immediately here
   const shouldConnectImmediately =
@@ -115,7 +120,10 @@ const ConnectorItem = ({
     (isCoinbaseWalletConnector(wallet.connector.id) ||
       isPortoConnector(wallet.connector.id));
 
-  if (redirectToMoreWallets || shouldConnectImmediately) deeplink = undefined; // mobile redirects to more wallets page
+  const opensAnotherWay = redirectToMoreWallets || shouldConnectImmediately;
+  const deeplink = opensAnotherWay
+    ? undefined
+    : getTileDeeplink({ wallet, uri, isMobile, hasWalletConnect });
 
   return (
     <ConnectorButton
@@ -130,6 +138,9 @@ const ConnectorItem = ({
               if (redirectToMoreWallets) {
                 context.setRoute(routes.MOBILECONNECTORS);
               } else {
+                getLazyConnectorProperties(wallet.connector)
+                  ?.load()
+                  .catch(() => {});
                 if (shouldConnectImmediately) {
                   connect({ connector: wallet?.connector });
                 }

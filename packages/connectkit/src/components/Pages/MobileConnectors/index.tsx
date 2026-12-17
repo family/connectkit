@@ -48,7 +48,11 @@ const MobileConnectors: React.FC = () => {
   } = useWeb3();
   const wcUri = getUri();
 
-  const { open: openW3M, isOpen: isOpenW3M } = useWalletConnectModal();
+  const {
+    open: openW3M,
+    isOpen: isOpenW3M,
+    isAvailable: isW3MAvailable,
+  } = useWalletConnectModal();
   const wallets = useWallets();
 
   // filter out installed wallets
@@ -64,6 +68,19 @@ const MobileConnectors: React.FC = () => {
     const uri = wallet.getWalletConnectDeeplink?.(wcUri!);
     if (uri) window.location.href = uri;
     //if (uri) window.open(uri, '_blank');
+  };
+
+  // Without ConnectKit's walletConnect() there's no QR modal to open, so "More" hands the pairing link to the phone
+  const showMore =
+    isW3MAvailable || context.options?.walletConnectCTA === 'link';
+  const openMore = () => {
+    if (isW3MAvailable) {
+      openW3M();
+      return;
+    }
+    if (wcUri) {
+      window.location.href = wcUri;
+    }
   };
 
   return (
@@ -108,38 +125,42 @@ const MobileConnectors: React.FC = () => {
                     </WalletItem>
                   );
                 })}
-              <WalletItem onClick={openW3M} $waiting={isOpenW3M}>
-                <WalletIcon
-                  style={{ background: 'var(--ck-body-background-secondary)' }}
-                >
-                  {isOpenW3M ? (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
+              {showMore && (
+                <WalletItem onClick={openMore} $waiting={isOpenW3M}>
+                  <WalletIcon
+                    style={{
+                      background: 'var(--ck-body-background-secondary)',
+                    }}
+                  >
+                    {isOpenW3M ? (
                       <div
                         style={{
-                          width: '50%',
+                          position: 'absolute',
+                          inset: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
                         }}
                       >
-                        <Spinner />
+                        <div
+                          style={{
+                            width: '50%',
+                          }}
+                        >
+                          <Spinner />
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    MoreIcon
-                  )}
-                </WalletIcon>
-                <WalletLabel>{locales.more}</WalletLabel>
-              </WalletItem>
+                    ) : (
+                      MoreIcon
+                    )}
+                  </WalletIcon>
+                  <WalletLabel>{locales.more}</WalletLabel>
+                </WalletItem>
+              )}
             </WalletList>
           </ScrollArea>
         </ModalContent>
-        {context.options?.walletConnectCTA !== 'modal' && (
+        {(context.options?.walletConnectCTA !== 'modal' || !isW3MAvailable) && (
           <div
             style={{
               display: 'flex',

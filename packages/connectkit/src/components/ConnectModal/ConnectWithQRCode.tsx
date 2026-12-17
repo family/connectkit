@@ -31,7 +31,11 @@ const ConnectWithQRCode: React.FC<{
 
   const wallet = useWallet(context.connector.id);
 
-  const { open: openW3M, isOpen: isOpenW3M } = useWalletConnectModal();
+  const {
+    open: openW3M,
+    isOpen: isOpenW3M,
+    isAvailable: isW3MAvailable,
+  } = useWalletConnectModal();
   const {
     connect: { getUri },
   } = useWeb3();
@@ -71,6 +75,10 @@ const ConnectWithQRCode: React.FC<{
     : undefined;
 
   const showAdditionalOptions = isWalletConnectConnector(id);
+  const showModalButton =
+    isW3MAvailable && context.options?.walletConnectCTA !== 'link';
+  const showCopyButton =
+    context.options?.walletConnectCTA !== 'modal' || !isW3MAvailable;
 
   return (
     <PageContent>
@@ -108,14 +116,14 @@ const ConnectWithQRCode: React.FC<{
             gap: 14,
           }}
         >
-          {context.options?.walletConnectCTA !== 'modal' && (
+          {showCopyButton && (
             <CopyToClipboard variant="button" string={uri}>
               {context.options?.walletConnectCTA === 'link'
                 ? locales.copyToClipboard
                 : locales.copyCode}
             </CopyToClipboard>
           )}
-          {context.options?.walletConnectCTA !== 'link' && (
+          {showModalButton && (
             <Button
               icon={<ExternalLinkIcon />}
               onClick={openW3M}

@@ -24,6 +24,7 @@ import Button from '../../Common/Button';
 import { useAaveAccountConnector } from '../../../hooks/useConnectors';
 import { OrDivider } from '../../Common/Modal';
 import { ContinueWithAaveButton } from '../../Common/ContinueWithAaveButton';
+import { getLazyConnectorProperties } from '../../../connectors/lazyConnector';
 
 const Wallets: React.FC = () => {
   const context = useContext();
@@ -44,6 +45,9 @@ const Wallets: React.FC = () => {
           <>
             <ContinueWithAaveButton
               onClick={() => {
+                getLazyConnectorProperties(aaveAccountConnector)
+                  ?.load()
+                  .catch(() => {});
                 context.setConnector(aaveAccountConnector);
                 context.setRoute(routes.CONNECT);
               }}

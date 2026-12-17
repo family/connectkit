@@ -1,3 +1,4 @@
+import { getLazyConnectorProperties } from '../connectors/lazyConnector';
 import { type Connector, useConnectors as useWagmiConnectors } from 'wagmi';
 
 export function useConnectors() {
@@ -45,7 +46,15 @@ export function useWalletConnectConnector() {
     showQrModal: false,
   }
   */
-  return useConnector('walletConnect');
+  const connector = useConnector('walletConnect');
+  if (getLazyConnectorProperties(connector)?.hidden) {
+    return undefined;
+  }
+  return connector;
+}
+/** False when the config has no WalletConnect connector: no QR codes or mobile wallet links. */
+export function useHasWalletConnect() {
+  return !!useWalletConnectConnector();
 }
 export function useCoinbaseWalletConnector() {
   /*

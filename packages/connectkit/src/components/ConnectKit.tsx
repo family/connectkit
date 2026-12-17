@@ -25,8 +25,10 @@ import {
   useConnectCallback,
   useConnectCallbackProps,
 } from '../hooks/useConnectCallback';
-import { useConnector } from '../hooks/useConnectors';
+import { useConnector, useConnectors } from '../hooks/useConnectors';
 import { WagmiContext, useAccount } from 'wagmi';
+import { getLazyConnectorProperties } from '../connectors/lazyConnector';
+import DevelopmentChecks from './DevelopmentChecks';
 import { Web3ContextProvider } from './contexts/web3';
 import { useChainIsSupported } from '../hooks/useChainIsSupported';
 
@@ -204,6 +206,21 @@ export const ConnectKitProvider = ({
   const { chain, isConnected } = useAccount();
   const isChainSupported = useChainIsSupported(chain?.id);
 
+  const connectors = useConnectors();
+
+  // Only the wallet list needs them: not the profile or network pages of a connected wallet
+  useEffect(() => {
+    if (!open || isConnected || route !== routes.CONNECTORS) {
+      return;
+    }
+    for (const connector of connectors) {
+      const lazy = getLazyConnectorProperties(connector);
+      if (lazy?.loadOnModalOpen) {
+        lazy.load().catch(() => {});
+      }
+    }
+  }, [open, isConnected, route, connectors]);
+
   useEffect(() => {
     if (isConnected && opts.enforceSupportedChains && !isChainSupported) {
       setOpen(true);
@@ -250,6 +267,7 @@ export const ConnectKitProvider = ({
     Context.Provider,
     { value },
     <>
+      {process.env.NODE_ENV !== 'production' && <DevelopmentChecks />}
       <Web3ContextProvider enabled={open}>
         <ThemeProvider theme={defaultTheme}>
           {children}
