@@ -19,6 +19,8 @@ and much more...
 
 Get started with a ConnectKit + [wagmi](https://wagmi.sh/) + [viem](https://viem.sh) project by following the documentation [here](https://docs.family.co/connectkit/getting-started).
 
+Coming from ConnectKit 1.x? Read the [migration guide](https://github.com/family/connectkit/blob/main/packages/connectkit/MIGRATION.md).
+
 ## Documentation
 
 You can find the full ConnectKit documentation in the docs [here](https://docs.family.co/connectkit).

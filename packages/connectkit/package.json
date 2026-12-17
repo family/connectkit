@@ -71,7 +71,8 @@
   },
   "files": [
     "build",
-    "README.md"
+    "README.md",
+    "MIGRATION.md"
   ],
   "scripts": {
     "start": "rollup --config rollup.config.dev.js -w",
