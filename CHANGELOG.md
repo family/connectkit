@@ -1,3 +1,12 @@
+# 1.10.0
+
+Aave Account now opens on `account.aave.com`.
+
+## Updated
+
+- `@aave/account` updated to 0.3.0. The Aave Account wallet (sign-in, signing and the hidden connection frame) now loads from `https://account.aave.com` instead of `https://app.family.co`. Users sign in to Aave Account once more after this update, because the wallet keeps its session per domain.
+- If your app sets a Content-Security-Policy, allow `https://account.aave.com` in `frame-src`.
+
 # 1.9.2
 
 This update rebrands Family Accounts as Aave Account and includes a configuration option rename that may require changes in your app configuration.
