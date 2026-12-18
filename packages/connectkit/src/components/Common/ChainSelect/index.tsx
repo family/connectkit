@@ -14,7 +14,7 @@ import ChainSelectDropdown from '../ChainSelectDropdown';
 import Chain from '../Chain';
 import useLocales from '../../../hooks/useLocales';
 
-import { useAccount, useSwitchChain } from 'wagmi';
+import { useChains, useConnection } from 'wagmi';
 
 const Container = styled(motion.div)``;
 
@@ -136,8 +136,8 @@ const ChevronDown = ({ ...props }) => (
 const ChainSelector: React.FC = () => {
   const context = useContext();
   const [isOpen, setIsOpen] = useState(false);
-  const { chain } = useAccount();
-  const { chains } = useSwitchChain();
+  const { chain } = useConnection();
+  const chains = useChains();
 
   const locales = useLocales({
     CHAIN: chain?.name,

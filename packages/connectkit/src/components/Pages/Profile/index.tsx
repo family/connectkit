@@ -10,7 +10,7 @@ import {
 import {
   useConnect,
   useDisconnect,
-  useAccount,
+  useConnection,
   useEnsName,
   useBalance,
   useConnectorClient,
@@ -50,9 +50,9 @@ const Profile: React.FC<{ closeModal?: () => void }> = ({ closeModal }) => {
   const locales = useLocales();
 
   const { reset } = useConnect();
-  const { disconnect } = useDisconnect();
+  const { mutate: disconnect } = useDisconnect();
 
-  const { address, isConnected, connector, chain } = useAccount();
+  const { address, isConnected, connector, chain } = useConnection();
   const isAaveAccount = isAaveAccountConnector(connector?.id);
   const { data: connectorClient } = useConnectorClient({
     connector,

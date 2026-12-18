@@ -6,7 +6,7 @@ import {
   ModalBody,
 } from '../../Common/Modal/styles';
 import ChainSelectList from '../../Common/ChainSelectList';
-import { useAccount, useConnect, useDisconnect } from 'wagmi';
+import { useConnection, useConnect, useDisconnect } from 'wagmi';
 
 import useLocales from '../../../hooks/useLocales';
 
@@ -18,8 +18,8 @@ import { useChainIsSupported } from '../../../hooks/useChainIsSupported';
 
 const SwitchNetworks: React.FC = () => {
   const { reset } = useConnect();
-  const { disconnect } = useDisconnect();
-  const { connector, chain } = useAccount();
+  const { mutate: disconnect } = useDisconnect();
+  const { connector, chain } = useConnection();
   const isChainSupported = useChainIsSupported(chain?.id);
 
   const locales = useLocales({});

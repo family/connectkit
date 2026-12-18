@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ConnectKitButton, ChainIcon, useChains } from 'connectkit';
 
 import * as wagmiChains from 'wagmi/chains';
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 const allChains = Object.keys(wagmiChains).map(
   (key) => wagmiChains[key as keyof typeof wagmiChains]
 );
@@ -26,7 +26,7 @@ const Home: NextPage = () => {
   }, []);
 
   const chains = useChains();
-  const { chain } = useAccount();
+  const { chain } = useConnection();
 
   if (!mounted) return null;
 

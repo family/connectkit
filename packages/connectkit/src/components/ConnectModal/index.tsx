@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 import { routes, useContext } from '../ConnectKit';
 import { CustomTheme, Languages, Mode, Theme } from '../../types';
 import Modal from '../Common/Modal';
@@ -32,7 +32,7 @@ const ConnectModal: React.FC<{
   lang = 'en-US',
 }) => {
   const context = useContext();
-  const { isConnected, chain } = useAccount();
+  const { isConnected, chain } = useConnection();
   const chainIsSupported = useChainIsSupported(chain?.id);
 
   //if chain is unsupported we enforce a "switch chain" prompt

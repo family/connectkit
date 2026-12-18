@@ -1,5 +1,5 @@
 import { ReactNode, useContext, useEffect, useState } from 'react';
-import { useAccount, useAccountEffect, useSignMessage } from 'wagmi';
+import { useConnection, useConnectionEffect, useSignMessage } from 'wagmi';
 import { getAddress } from 'viem';
 import { useQuery } from '@tanstack/react-query';
 
@@ -74,8 +74,8 @@ export const SIWEProvider = ({
     return true;
   };
 
-  const { address: connectedAddress } = useAccount();
-  useAccountEffect({
+  const { address: connectedAddress } = useConnection();
+  useConnectionEffect({
     onDisconnect: () => {
       if (signOutOnDisconnect) {
         // For security reasons we sign out the user when a wallet disconnects.
@@ -84,8 +84,8 @@ export const SIWEProvider = ({
     },
   });
 
-  const { address, chain } = useAccount();
-  const { signMessageAsync } = useSignMessage();
+  const { address, chain } = useConnection();
+  const { mutateAsync: signMessageAsync } = useSignMessage();
 
   const onError = (error: any) => {
     console.error('signIn error', error, error.message);

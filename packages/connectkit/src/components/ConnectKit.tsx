@@ -26,7 +26,7 @@ import {
   useConnectCallbackProps,
 } from '../hooks/useConnectCallback';
 import { useConnector, useConnectors } from '../hooks/useConnectors';
-import { WagmiContext, useAccount } from 'wagmi';
+import { WagmiContext, useConnection } from 'wagmi';
 import { getLazyConnectorProperties } from '../connectors/lazyConnector';
 import DevelopmentChecks from './DevelopmentChecks';
 import { Web3ContextProvider } from './contexts/web3';
@@ -203,7 +203,7 @@ export const ConnectKitProvider = ({
   useEffect(() => setErrorMessage(null), [route, open]);
 
   // Check if chain is supported, elsewise redirect to switches page
-  const { chain, isConnected } = useAccount();
+  const { chain, isConnected } = useConnection();
   const isChainSupported = useChainIsSupported(chain?.id);
 
   const connectors = useConnectors();

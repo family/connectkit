@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAccount, useEnsName } from 'wagmi';
+import { useConnection, useEnsName } from 'wagmi';
 import { truncateENSAddress, truncateEthAddress } from './../../utils';
 import useIsMounted from '../../hooks/useIsMounted';
 
@@ -124,7 +124,7 @@ const ConnectButtonRenderer: React.FC<ConnectButtonRendererProps> = ({
   const context = useContext();
   const { open, setOpen } = useModal();
 
-  const { address, isConnected, chain } = useAccount();
+  const { address, isConnected, chain } = useConnection();
   const isChainSupported = useChainIsSupported(chain?.id);
 
   const ensFallbackConfig = useEnsFallbackConfig();
@@ -178,7 +178,7 @@ function ConnectKitButtonInner({
   const context = useContext();
   const { isSignedIn } = useSIWE();
 
-  const { address, chain } = useAccount();
+  const { address, chain } = useConnection();
   const isChainSupported = useChainIsSupported(chain?.id);
 
   const ensFallbackConfig = useEnsFallbackConfig();
@@ -337,7 +337,7 @@ export function ConnectKitButton({
 
   const context = useContext();
 
-  const { isConnected, address, chain } = useAccount();
+  const { isConnected, address, chain } = useConnection();
   const chainIsSupported = useChainIsSupported(chain?.id);
 
   function show() {

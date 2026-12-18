@@ -15,7 +15,7 @@ import {
   ContentContainer,
 } from './styles';
 
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 import { SIWEButton } from '../../Standard/SIWE';
 import { useSIWE } from '../../../siwe';
 
@@ -66,7 +66,7 @@ const SignInWithEthereum: React.FC = () => {
     if (!isSignedIn) setStatus('signedOut');
   }, [isSignedIn]);
 
-  const { address } = useAccount();
+  const { address } = useConnection();
 
   // We use the favicon for the dApp logo because that's how the connectors do it
   // TODO: Allow for dev customisation

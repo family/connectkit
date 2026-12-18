@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import useIsMounted from '../../../hooks/useIsMounted';
 import useLocales from '../../../hooks/useLocales';
 import { SIWESession, useSIWE } from './../../../siwe';
-import { useAccount } from 'wagmi';
+import { useConnection } from 'wagmi';
 import { useModal } from '../../../hooks/useModal';
 
 type ButtonProps = {
@@ -37,7 +37,7 @@ export const SIWEButton: React.FC<ButtonProps> = ({
     onSignIn: (data) => onSignIn?.(data),
     onSignOut: () => onSignOut?.(),
   });
-  const { address: connectedAddress } = useAccount();
+  const { address: connectedAddress } = useConnection();
 
   function getButtonLabel() {
     if (isSuccess) return locales.signedIn;
