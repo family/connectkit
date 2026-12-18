@@ -328,4 +328,9 @@ export const chainConfigs: Chain[] = [
     name: 'Zora Goerli Testnet',
     logo: <Logos.Zora testnet />,
   },
+  {
+    id: 4_663,
+    name: 'Robinhood Chain',
+    logo: <Logos.Robinhood />,
+  },
 ];
