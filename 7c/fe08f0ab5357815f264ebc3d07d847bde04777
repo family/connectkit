@@ -1,0 +1,19 @@
+yarn.lock
+  s_8d1aa97e28d98c::t_89b7ca23c85d61 15-19,24,34,5820
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7cfe08f0ab5357815f264ebc3d07d847bde04777",
+  "prompts": {},
+  "sessions": {
+    "s_8d1aa97e28d98c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7eb7df4c-6f4f-4474-8eee-396fa3e9b912",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "rafinskipg <rafinskipg@gmail.com>"
+    }
+  }
+}
