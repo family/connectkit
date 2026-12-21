@@ -1,0 +1,201 @@
+name: Release ConnectKit
+
+# Publishes `packages/connectkit` to npm and creates the matching tag and
+# GitHub release. Run it from the Actions tab after the version bump and the
+# CHANGELOG entry are merged. See RELEASING.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "npm dist-tag. `next` for a pre-release from main (e.g. 1.10.0-rc.0), so a plain `npm install connectkit` doesn't pick it up; `latest` for a stable release from main; `maintenance` for a stable release of an older major from release/* (published as `v<major>-latest`, leaving `latest` alone)."
+        required: true
+        type: choice
+        options:
+          - next
+          - latest
+          - maintenance
+        default: next
+
+concurrency:
+  group: release-connectkit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check
+    # main for the current line; release/* for a maintenance line (e.g. release/1.x after 2.0).
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      npm_tag: ${{ steps.check.outputs.npm_tag }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          # No dependency cache: a release builds only from the lockfile and the registry,
+          # so a cache entry written by another run can't end up in the published package.
+
+      - name: Check version, dist-tag, tag and changelog
+        id: check
+        env:
+          DIST_TAG: ${{ inputs.dist_tag }}
+          REF: ${{ github.ref }}
+        run: |
+          VERSION="$(node -p "require('./packages/connectkit/package.json').version")"
+          echo "Version: $VERSION"
+          # main publishes `next` (pre-releases) and `latest` (stable). release/* publishes
+          # only stable maintenance releases, so an older major never takes `latest` or `next`.
+          if [[ "$REF" == refs/heads/main ]]; then
+            if [[ "$DIST_TAG" == "maintenance" ]]; then
+              echo "maintenance is for release/* branches; use next or latest on main." >&2
+              exit 1
+            fi
+            if [[ "$VERSION" == *-* && "$DIST_TAG" != "next" ]]; then
+              echo "Pre-release $VERSION must be published as next." >&2
+              exit 1
+            fi
+            if [[ "$VERSION" != *-* && "$DIST_TAG" != "latest" ]]; then
+              echo "Stable version $VERSION must be published as latest." >&2
+              exit 1
+            fi
+            NPM_TAG="$DIST_TAG"
+          else
+            if [[ "$DIST_TAG" != "maintenance" || "$VERSION" == *-* ]]; then
+              echo "release/* branches publish stable versions with dist_tag maintenance only." >&2
+              exit 1
+            fi
+            NPM_TAG="v${VERSION%%.*}-latest"
+          fi
+          # Compare the output rather than trust the exit code, which differs between npm versions.
+          PUBLISHED="$(npm view "connectkit@$VERSION" version 2>/dev/null || true)"
+          if [[ "$PUBLISHED" == "$VERSION" ]]; then
+            echo "connectkit@$VERSION is already on npm. Bump the version first." >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then
+            echo "Tag v$VERSION already exists. Bump the version first." >&2
+            exit 1
+          fi
+          # The CHANGELOG heading is the version without its pre-release suffix (`# 1.10.0`).
+          if ! grep -qx "# ${VERSION%%-*}" CHANGELOG.md; then
+            echo "CHANGELOG.md has no '# ${VERSION%%-*}' section." >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "npm_tag=$NPM_TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # Same steps as the Quality Check, so the published build is one that passes CI.
+      - name: Build and lint
+        run: |
+          SESSION_SECRET="$(openssl rand -hex 32)"
+          export SESSION_SECRET
+          yarn build:ci
+          yarn lint:ci
+
+      # `yarn build` bundles packages/connectkit and copies the root README into it.
+      - name: Pack package
+        run: |
+          yarn build
+          cd packages/connectkit
+          npm pack --pack-destination "$RUNNER_TEMP"
+
+      - name: Upload package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/connectkit-*.tgz
+          if-no-files-found: error
+
+  # npm trusted publishing uses this job's OIDC identity: no npm token is stored
+  # in the repo. An npm maintainer of `connectkit` configures the trusted
+  # publisher once: organization `family`, repository `connectkit`, workflow
+  # `release.yml`, environment `npm`.
+  publish:
+    name: Publish to npm
+    needs: build
+    runs-on: ubuntu-latest
+    # Add required reviewers to this environment and turn on "Prevent
+    # self-review", so a second person approves every publish (see RELEASING.md).
+    environment: npm
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+
+      - name: Verify npm supports trusted publishing
+        run: |
+          node <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const version = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim();
+          const [major, minor, patch] = version.split('.').map(Number);
+          if (major < 11 || (major === 11 && (minor < 5 || (minor === 5 && patch < 1)))) {
+            throw new Error(`npm ${version} does not support trusted publishing; npm 11.5.1 or newer is required.`);
+          }
+          NODE
+
+      - name: Download package
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: npm-package
+          path: package
+
+      # npm exchanges the GitHub OIDC token for a short-lived publish credential
+      # and adds provenance automatically.
+      - name: Publish
+        env:
+          NPM_TAG: ${{ needs.build.outputs.npm_tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          TARBALL="package/connectkit-$VERSION.tgz"
+          if [[ ! -f "$TARBALL" ]]; then
+            echo "Expected $TARBALL." >&2
+            ls package >&2
+            exit 1
+          fi
+          echo "Publishing connectkit $VERSION with dist-tag $NPM_TAG"
+          npm publish "./$TARBALL" --access public --tag "$NPM_TAG"
+
+  github-release:
+    name: Tag and GitHub release
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Create tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          NPM_TAG: ${{ needs.build.outputs.npm_tag }}
+        run: |
+          # Release notes: the CHANGELOG section for this version, without its heading.
+          awk -v h="# ${VERSION%%-*}" '$0==h{f=1;next} /^# /{if(f)exit} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          FLAGS=()
+          # Only a stable release on npm `latest` becomes GitHub's latest release.
+          if [[ "$PRERELEASE" == "true" ]]; then FLAGS+=(--prerelease)
+          elif [[ "$NPM_TAG" == "latest" ]]; then FLAGS+=(--latest)
+          else FLAGS+=(--latest=false); fi
+          gh release create "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "${FLAGS[@]}"
