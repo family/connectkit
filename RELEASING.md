@@ -9,13 +9,15 @@ ConnectKit (`packages/connectkit`) is published to npm from GitHub Actions by th
    - adds a `# 1.10.0` section at the top of `CHANGELOG.md` (use the version without `-rc.N`; a release candidate shares its stable version's section).
 2. **Merge it** to `main`. For a maintenance release of an older major line, merge to its `release/<major>.x` branch instead (for example `release/1.x`).
 3. **Run the workflow**: Actions → **Release ConnectKit** → **Run workflow**, pick the branch, and pick the dist-tag:
-   - `next` for a release candidate (`1.10.0-rc.0`), so apps on `^1.x` don't install it;
-   - `latest` for a stable release.
-4. **Approve the publish** when the `npm` environment asks (a second person).
+   - `next` for a release candidate (`1.10.0-rc.0`) from `main`. It keeps the candidate off `latest`, so a plain `npm install connectkit` doesn't get it. (Ranges such as `^1.9.0` skip pre-releases anyway.)
+   - `latest` for a stable release from `main`.
+   - `maintenance` for a stable release from a `release/<major>.x` branch. It's published as `v<major>-latest` (for example `v1-latest`) and doesn't move `latest` or GitHub's latest release.
+4. **Approve the publish** when the `npm` environment asks. It must be someone other than the person who started the run.
 
 The workflow then:
 
-- refuses to run if the version and dist-tag don't match (a pre-release can't go to `latest`, a stable version can't go to `next`), if the version is already on npm or tagged, or if `CHANGELOG.md` has no section for it;
+- refuses to run if the version, branch and dist-tag don't match (pre-releases go to `next` from `main`, stable releases to `latest` from `main` or to `maintenance` from `release/*`), if the version is already on npm or tagged, or if `CHANGELOG.md` has no section for it;
+- installs from the lockfile with no dependency cache;
 - installs, builds and lints exactly like the Quality Check;
 - packs `packages/connectkit` and publishes it with npm provenance;
 - creates the `v<version>` tag and a GitHub release with the CHANGELOG section as notes, marked as a pre-release for release candidates.
@@ -31,7 +33,10 @@ Start with a release candidate (`-rc.0` on `next`) when a change affects what us
 ## One-time setup
 
 1. **npm trusted publisher.** An npm maintainer of the `connectkit` package opens the package settings on npmjs.com → *Trusted Publisher* → GitHub Actions, and enters organization `family`, repository `connectkit`, workflow `release.yml`, environment `npm`.
-2. **`npm` environment.** In the repo settings → Environments, create `npm`, add required reviewers, and limit it to the `main` and `release/*` branches.
+2. **`npm` environment.** In the repo settings → Environments, create `npm`:
+   - add required reviewers and turn on **Prevent self-review**, so the person who starts a run can't approve it;
+   - under deployment branches, allow only `main` and `release/*`.
+3. **Protect the release branches.** Add a ruleset for `main` and `release/*` that requires a reviewed pull request and restricts who can create `release/*` branches. Otherwise anyone with write access could create a `release/…` branch, change the workflow on it and run it.
 
 Until step 1 is done, the publish job fails with an authentication error, and nothing is published or tagged.
 
