@@ -12,14 +12,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@aave/account@npm:^0.2.0":
-  version: 0.2.0
-  resolution: "@aave/account@npm:0.2.0"
+"@aave/account@npm:^0.3.0-rc.0":
+  version: 0.3.0-rc.0
+  resolution: "@aave/account@npm:0.3.0-rc.0"
+  dependencies:
+    events: ^3.3.0
   peerDependencies:
     react: 17.x || 18.x || 19.x
     react-dom: 17.x || 18.x || 19.x
     viem: 2.x
-    wagmi: 2.x
+    wagmi: 2.x || 3.x
   peerDependenciesMeta:
     react:
       optional: true
@@ -29,7 +31,7 @@ __metadata:
       optional: true
     wagmi:
       optional: true
-  checksum: 533fa0240c3d02456bb4a638fdf9bafa2924ee0bf58667438f55268ea7302a9f792b725dba4377dbf2da4b48ee32226f63b0cf01c92c7623c43ca602c2eaf77d
+  checksum: bd4b7f99206fd1fa6806fe62e64fc5b0c37080eb32a853480a86702570dfac28d1474b79d29264cf4dfc5be3a9e9e9641c17c888375e8a499f87e78e33679045
   languageName: node
   linkType: hard
 
@@ -5815,7 +5817,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "connectkit@workspace:packages/connectkit"
   dependencies:
-    "@aave/account": ^0.2.0
+    "@aave/account": ^0.3.0-rc.0
     "@types/node": 18.7.18
     "@types/qrcode": ^1.4.2
     "@types/react": ^18.0.6
