@@ -43,7 +43,7 @@ export const SIWEButton: React.FC<ButtonProps> = ({
     if (isSuccess) return locales.signedIn;
     if (isRejected) return locales.tryAgain;
     if (isLoading) return locales.awaitingConfirmation;
-    if (isError) return error ?? 'Unknown Error';
+    if (isError) return error?.message ?? 'Unknown Error';
     if (isReady) return locales.signIn;
     return locales.signIn;
   }

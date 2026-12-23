@@ -1,11 +1,12 @@
 import { useContext } from 'react';
 import { SIWEContext, StatusState, SIWESession } from './SIWEContext';
+import type { Address } from 'viem';
 
 type HookProps = {
   isSignedIn: boolean;
   data?: SIWESession;
   status: StatusState;
-  error?: Error | any;
+  error?: Error;
   isRejected: boolean;
   isError: boolean;
   isLoading: boolean;
@@ -23,9 +24,7 @@ type UseSIWEConfig = {
 };
 
 // Consumer-facing hook
-export const useSIWE = ({ onSignIn, onSignOut }: UseSIWEConfig = {}):
-  | HookProps
-  | any => {
+export const useSIWE = ({ onSignIn, onSignOut }: UseSIWEConfig = {}): HookProps => {
   const siweContextValue = useContext(SIWEContext);
   if (!siweContextValue) {
     // If we throw an error here then this will break non-SIWE apps, so best to just respond with not signed in.
@@ -70,28 +69,28 @@ export const useSIWE = ({ onSignIn, onSignOut }: UseSIWEConfig = {}):
     isSignedIn,
     data: isSignedIn
       ? {
-          address: address as string,
+          address: address as Address,
           chainId: chainId as number,
         }
       : undefined,
     status: currentStatus,
-    error: session.error || nonce.error,
+    error: session.error || nonce.error || undefined,
     isRejected,
     isError,
     isLoading,
     isSuccess,
     isReady,
     signIn: async () => {
-      if (!isSignedIn) {
-        const data = await signIn();
-        if (data) onSignIn?.(data);
-      }
+      if (isSignedIn) return true;
+      const data = await signIn();
+      if (data) onSignIn?.(data);
+      return !!data;
     },
     signOut: async () => {
-      if (isSignedIn) {
-        await signOut();
-        onSignOut?.();
-      }
+      if (!isSignedIn) return false;
+      await signOut();
+      onSignOut?.();
+      return true;
     },
     reset,
   };
