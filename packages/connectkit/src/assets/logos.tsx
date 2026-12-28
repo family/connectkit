@@ -1101,6 +1101,39 @@ const Fordefi = ({ ...props }) => (
   </svg>
 );
 
+export const PythoPro = ({ ...props }) => (
+  <svg
+    {...props}
+    width="88"
+    height="88"
+    viewBox="0 0 28 28"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    style={{ background: '#111111' }}
+  >
+    <defs>
+      <linearGradient id="ck-pythopro-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#FFD56A" />
+        <stop offset="0.55" stopColor="#F5B82E" />
+        <stop offset="1" stopColor="#E09A0C" />
+      </linearGradient>
+    </defs>
+    <rect width="28" height="28" fill="#111111" />
+    <g transform="translate(3 3) scale(0.34375)">
+      <path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="url(#ck-pythopro-g)" />
+      <path
+        d="M24 46V18h11.5a9.5 9.5 0 0 1 0 19H30"
+        fill="none"
+        stroke="#1A1400"
+        strokeWidth="5.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="24" cy="46" r="2.9" fill="#1A1400" />
+    </g>
+  </svg>
+);
+
 export default {
   Mock,
   Injected,
@@ -1124,6 +1157,7 @@ export default {
   Frontier,
   Zerion,
   Phantom,
+  PythoPro,
   PlaceHolder,
   Frame,
   Dawn,

@@ -110,6 +110,24 @@ export const walletConfigs: {
     name: 'Crypto.com',
     shortName: 'Crypto',
   },
+  'com.pythopro.wallet': {
+    name: 'Pytho Pro',
+    icon: <Logos.PythoPro />,
+    iconShape: 'squircle',
+    downloadUrls: {
+      website: 'https://pythopro.com',
+      android:
+        'https://play.google.com/store/apps/details?id=com.pythopro.wallet',
+      chrome:
+        'https://chromewebstore.google.com/detail/pytho-pro/cendkpecehanpibkapjcldhpocfjcolf',
+      firefox: 'https://addons.mozilla.org/firefox/addon/pytho-pro/',
+    },
+    getWalletConnectDeeplink: (uri: string) => {
+      return isAndroid()
+        ? uri
+        : `https://pythopro.com/wc?uri=${encodeURIComponent(uri)}`;
+    },
+  },
   dawn: {
     name: 'Dawn Wallet',
     shortName: 'Dawn',
