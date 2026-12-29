@@ -3,11 +3,15 @@ import enUS from './en-US';
 
 const faIR: LocaleProps = {
   ...enUS, // fallback
+  continueWithAave: 'ادامه با Aave',
+  orSelectWallet: 'یا یک کیف پول از فهرست زیر انتخاب کنید',
+  loginWithEmailOrPhone: 'ورود با ایمیل یا شماره تلفن',
   connectWallet: 'اتصال به کیف پول',
   disconnect: 'قطع ارتباط',
   connected: 'متصل شد',
   wrongNetwork: 'شبکه نادرست',
   switchNetworks: 'تغییر شبکه‌ها',
+  switchWallets: 'تغییر کیف پول',
   chainNetwork: '{{ CHAIN }} شبکه',
   copyToClipboard: 'کپی به کلیپ‌بورد',
   copyCode: 'کپی کد',
@@ -59,7 +63,7 @@ const faIR: LocaleProps = {
 
   connectorsScreen_heading: `برقراری ارتباط با کیف پول`,
   connectorsScreen_newcomer: `کیف پول ندارم`,
-  connectorsScreen_h1: `چیستی رمزگذاری کیف پول؟`,
+  connectorsScreen_h1: `کیف پول چیست؟`,
   connectorsScreen_p: `کیف پول‌ها برای ارسال، دریافت و نگهداری دارایی‌های دیجیتال استفاده می‌شوند. برقراری ارتباط با یک کیف پول به شما امکان تعامل با برنامه‌ها را می‌دهد.`,
 
   mobileConnectorsScreen_heading: `انتخاب کیف پول`,
@@ -97,7 +101,7 @@ const faIR: LocaleProps = {
   injectionScreen_notconnected_h1: `با ورود به {{ CONNECTORNAME }} وارد شوید`,
   injectionScreen_notconnected_p: `برای ادامه، لطفاً وارد افزونه {{ CONNECTORNAME }} خود شوید.`,
 
-  profileScreen_heading: 'اتصال‌ها',
+  profileScreen_heading: 'متصل',
 
   switchNetworkScreen_heading: 'تغییر شبکه‌ها',
 
